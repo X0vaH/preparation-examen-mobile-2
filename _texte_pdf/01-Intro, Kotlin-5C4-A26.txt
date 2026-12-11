@@ -1,0 +1,273 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #1 ­ INTRODUCTION ET KOTLIN
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   Présentation du cours
+COURS        Kotlin
+             Java  Kotlin
+             Documentation supplémentaire
+INTRODUCTION ET KOTLIN
+KOTLIN ­ POURQUOI KOTLIN?
+
+ Dans le premier cours de développement mobile, nous avons utilisé le langage Java pour différentes raisons :
+
+     Transition facile à partir de C#
+     Très facile à comprendre à ce moment précis de votre parcours
+     Langage encore très utilisé (dans le top 5)
+
+ Java est toujours un langage valide et pertinent pour Android, mais Kotlin est le choix privilégié pour un nouveau
+    projet Android.
+
+ C'est pourquoi nous utiliserons plutôt Kotlin pour effectuer le développement dans ce cours.
+INTRODUCTION ET KOTLIN
+KOTLIN ­ POURQUOI KOTLIN?
+
+ « Kotlin est un langage de programmation Open Source à typage statique qui est compatible avec la
+    programmation orientée objet et la programmation fonctionnelle. » ­ developer.android.com
+
+ 2011 : Kotlin est créé par JetBrains.
+
+     L'objectif était de créer un langage plus rapide à compiler que Scala et plus moderne que Java.
+     Devient open source en 2012.
+     Version 1.0 relâchée en février 2016.
+     La communauté Android commence à l'utiliser de manière indépendante pour pallier la lourdeur de Java sur Android.
+
+ 2017 : Kotlin devient un langage officiellement supporté pour le développement Android.
+ 2019 : Google déclare Android comme un écosystème « Kotlin-First ».
+INTRODUCTION ET KOTLIN
+KOTLIN ­ POURQUOI KOTLIN?
+
+ Alors, quelles sont ces fameuses caractéristiques qui justifient l'utilisation de Kotlin plutôt que Java ?
+
+     Moins de code à produire pour le même résultat
+     Sécurité contre les NullPointerException
+     Programmation fonctionnelle
+     Intégration facile avec Java
+INTRODUCTION ET KOTLIN
+KOTLIN ­ CONCRÈTEMENT
+
+public class Utilisateur {
+   private String id;
+   private String nom;
+   private String courriel;
+
+public Utilisateur(String id, String nom, String courriel) {
+   this.id = id;
+   this.nom = nom;
+   this.courriel = courriel;
+
+}
+
+public String getId() { return id; }
+public void setId(String id) { this.id = id; }
+
+public String getNom() { return nom; }
+public void setNom(String nom) { this.nom = nom; }
+
+public String getCourriel() { return courriel; }                                       Java  Kotlin                 data class Utilisateur(var id: String, var nom: String, var courriel: String)
+public void setCourriel(String courriel) { this.courriel = courriel; }
+                                                                                                                     En Kotlin, par défaut :
+@Override
+public boolean equals(Object o) {                                                                                     Constructeur primaire inclut toutes les propriétés.
+
+   if (o == null || getClass() != o.getClass()) return false;                                                         S'il s'agit d'une data class, les méthodes equals, hashCode et
+   Utilisateur user = (Utilisateur) o;                                                                                    toString sont générées pour toutes les propriétés incluses dans
+   return Objects.equals(id, user.id) && Objects.equals(nom, user.nom) && Objects.equals(courriel, user.courriel);        le constructeur primaire.
+}
+                                                                                                                      Nous y reviendrons plus loin dans cette séance.
+@Override
+public int hashCode() {
+
+   return Objects.hash(id, nom, courriel);
+}
+
+   @Override
+   public String toString() {
+
+      return "User{id='" + id + "', nom='" + nom + "', courriel='" + courriel + "'}";
+   }
+}
+CONTENU DU   Présentation du cours
+COURS        Kotlin
+             Java  Kotlin
+             Documentation supplémentaire
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN
+
+ Avant de se lancer dans un projet Android, prenons le temps d'analyser ce langage en le comparant
+    principalement à Java.
+
+     L'objectif ici n'est pas de voir toutes les possibilités du langage, vous devrez vous documenter pour en savoir plus.
+
+ Documentation :
+
+     Apprendre Kotlin : https://developer.android.com/kotlin/learn?hl=fr
+     Documentation officielle Kotlin : https://kotlinlang.org/
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ VAL VS VAR?
+
+ val sera utilisé pour définir une valeur qui ne peut pas être modifiée
+ var sera utilisé pour définir une variable
+
+ Java :                      Kotlin :
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ INFÉRENCE DE TYPE
+
+ Vous remarquerez dans l'exemple précédent que le type n'a pas été spécifié en Kotlin.
+
+     Il est donc possible d'utiliser l'inférence de type.
+     Kotlin étant statiquement typé, le type est déterminé à la compilation et non à l'exécution.
+
+ Il est aussi possible de spécifier le type :
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ NULL SAFETY
+
+ En Java, une variable pouvait toujours recevoir une valeur nulle.
+ En Kotlin, la valeur nulle n'est pas possible par défaut.
+
+     Si la valeur nulle est possible, il faudra le spécifier à la déclaration avec un ?
+
+ Plus de détails : https://developer.android.com/kotlin/common-patterns?hl=fr#nullability
+
+ Java :                      Kotlin :
+
+         null autorisé                 null autorisé
+         null autorisé                 null autorisé
+
+         null autorisé                 null non autorisé
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ NULL SAFETY
+
+ On peut forcer une valeur nullable à être non-nulle à l'aide du !!
+
+     Il s'agit toutefois d'une pratique à éviter
+
+ Il sera beaucoup plus prudent d'utiliser le ? qui permettra de remplacer le résultat par null si la variable est nulle.
+
+     En java, il aurait plutôt fallu ajouter une condition pour éviter de lancer une exception.
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ FONCTIONS
+
+ Les fonctions sont assez similaires en Java et en Kotlin
+ Fonctions anonymes : https://developer.android.com/kotlin/learn?hl=fr#anonymous
+ Fonctions d'ordre supérieur : https://developer.android.com/kotlin/learn?hl=fr#higher-order
+
+ Java :   Kotlin :
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ CLASSES ET PROPRIÉTÉS
+
+ La définition d'une classe peut être grandement simplifiée en Kotlin.
+ Si la visibilité d'une variable est différente pour son accès en lecture de celle en écriture, il faudra le préciser.
+
+ Java :   Kotlin :
+
+                                      Même chose
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ CLASSES ET PROPRIÉTÉS ­ VISIBILITÉ
+
+ Il existe 3 différences majeures à retenir :
+
+    1. Le niveau par défaut
+
+           Java : package-private.
+           Kotlin : public.
+
+    2. La portée du modificateur protected
+
+           Java : Sous-classe ET n'importe quelle autre classe dans le même package.
+           Kotlin : Sous-classe.
+
+    3. Package-Private vs Internal
+
+           En Kotlin, la visibilité package-private n'existe pas.
+           C'est remplacé en partie par la visibilité internal, mais ce sera plutôt en lien avec un module Gradle plutôt qu'avec le package.
+           Nous y reviendrons plus tard.
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ CLASSES ET PROPRIÉTÉS ­ HÉRITAGE / INTERFACE
+
+ Voici ce à quoi ressemble des classes ayant des notions d'héritage et utilisant une interface en Kotlin.
+
+                                                            Ce qui est principalement différent :
+
+                                                                          Une fonction d'une interface peut contenir une implémentation.
+                                                                             C'est l'équivalent du default en Java.
+
+                                                                          Le mot clé open indique qu'une classe peut avoir une classe
+                                                                             dérivée.
+
+                                                                          Une classe dérivée doit utiliser le : plutôt que extends
+                                                                          L'appel du constructeur parent est spécifié au même endroit où on
+
+                                                                             indique la classe parent plutôt que d'utiliser super.
+                                                                          La redéfinition de fonction est indiquée par le mot clé override
+
+                                                                             dans la déclaration de fonction plutôt qu'en annotation @Override.
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ CLASSES ET PROPRIÉTÉS ­ DATA CLASS
+
+ Lorsqu'une classe sera conçue spécifiquement pour transporter et stocker des données, sans utiliser de logique
+    métier complexe, nous pourrons utiliser une data class.
+
+ Cela permettra de générer automatiquement les méthodes suivantes :
+
+     toString() : Contenu lisible plutôt qu'une adresse mémoire.
+     equals() / hashCode() : Permet de valider deux objets basés sur leurs propriétés plutôt que sur leurs références mémoire.
+     copy() : Copie en surface de l'objet.
+
+           Il faudra donc faire attention d'utiliser des propriétés immuables (val) lorsque nécessaire de même que des collections immuables.
+
+     componentN() : Méthode utile pour le destructeur.
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ CLASSES ET PROPRIÉTÉS ­ DATA CLASS ­ COPIE
+
+ Copie superficielle :   Copie en profondeur :
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ WHEN
+
+ Le when en Kotlin est l'équivalent du switch en Java, mais il offre plus de possibilités :
+
+     Spécifier plusieurs valeurs sur la même ligne.
+     Permet d'utiliser des intervalles.
+     Permet de retourner une valeur directement.
+     Permet de tester plusieurs types ou valeurs.
+
+ Java :                  Kotlin :
+INTRODUCTION ET KOTLIN   Test plusieurs types :
+JAVA  KOTLIN ­ WHEN
+
+ Intervalle :
+
+ Retour de valeur :
+INTRODUCTION ET KOTLIN
+JAVA  KOTLIN ­ COLLECTIONS
+
+ Pour les collections, il existe pour plusieurs d'entre elle
+    une version immuable ou non immuable. Les
+    principales à utiliser sont celles-ci :
+
+     List / MutableList : Éléments ordonnés, doublons permis.
+     Map / MutableMap : Ensemble clé / valeur.
+     Set / MutableSet : Ensemble sans doublon.
+
+ Il existe aussi ArrayDeque et les tableaux (Array).
+
+ Documentation : https://kotlinlang.org/docs/collections-
+    overview.html#collection
+CONTENU DU   Présentation du cours
+COURS        Kotlin
+             Java  Kotlin
+             Documentation supplémentaire
+INTRODUCTION ET KOTLIN
+DOCUMENTATION SUPPLÉMENTAIRE
+
+ Gabriel et Vincent ont produit une documentation plus approfondie contenant différents exemples.
+
+     Vous pouvez vous-y référer.
+
+ La documentation se trouve dans le projet inclus dans le matériel de cours.
+
+ Il vous faudra installer le plugin Kotlin Notebook au préalable.
+

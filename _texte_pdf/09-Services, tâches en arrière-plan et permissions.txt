@@ -1,0 +1,469 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #9 ­ SERVICES,TÂCHES EN ARRIÈRE-
+PLAN ET PERMISSIONS
+
+PAR : SÉBASTIEN HUOT
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+INTRODUCTION
+
+ Jusqu'à maintenant, toutes les tâches que nous avons exécutées dans nos applications avaient une portée en lien
+    avec le cycle de vie de l'activity ou celui du ViewModel.
+
+ Il nous faudra parfois élargir le contexte d'exécution de nos tâches afin qu'elles soient indépendants de ces
+    différents cycles de vie.
+
+     Exemples :
+
+           Lancer une synchronisation des données périodiquement.
+           Effectuer une tâche plus lourde comme une exportation de données.
+
+ Ce type de tâche nécessitera alors de mettre en place différents mécanismes qui permettront d'exécuter une
+    tâche en arrière-plan ou en avant-plan.
+
+     Il faudra également utiliser les permissions adéquatement.
+CONTENU DU   Permissions
+COURS
+                 Types de permissions
+                 Déclaration
+                 Déclenchement d'une tâche nécessitant une permission
+
+             Services Android
+             Work Manager
+
+                 Contraintes
+                 Tâches différées
+                 Tâches périodiques
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+PERMISSIONS
+
+ Au dernier cours, nous avons introduit le concept de permission en ajoutant à notre application une permission
+    d'accès à Internet afin de pouvoir communiquer avec une API externe.
+
+     Il suffisait alors d'ajouter une permission de type Normal, ne demandant rien à l'utilisateur.
+
+ Nous verrons maintenant les différents types de permissions que nous pourrons utiliser pour notre application
+    mobile.
+
+ Il sera aussi important de respecter les bonnes pratiques associées aux permissions, ce que nous allons couvrir
+    cette semaine également.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+PERMISSIONS ­ TYPES DE PERMISSION
+
+ Il existe deux types de permission dans Android :
+
+     Les permissions « Normales » : Il s'agit de permissions à faible risque. Il suffit de les déclarer dans le Manifest pour pouvoir
+         les utiliser.
+
+           Exemples :Accès à Internet,Vibration,Accès à l'état du réseau, etc.
+
+     Les permissions « Dangereuses » : Pour tout accès possible à des données personnelles ou qui peuvent affecter les données
+         d'autres applications ou le matériel de l'appareil.
+
+           Exemples : Localisation, Caméra, Accès aux contacts, etc.
+           Depuis Android 13, l'envoi de notification requiert une permission de type dangereuse.
+
+ Liste des permissions Android : https://developer.android.com/reference/android/Manifest.permission
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+PERMISSIONS ­ DÉCLARER UNE PERMISSION DANS LE MANIFEST
+
+ Les deux types de permissions devront être déclarés dans le Manifest.
+
+     Il faudra cependant ajouter du code pour demander à l'utilisateur une permission lorsque celle-ci est de type dangeureuse.
+
+           Voir la diapo suivante.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+PERMISSIONS ­ DEMANDE DE PERMISSION À L'UTILISATEUR
+
+ rememberLauncherForActivityResult crée un « launcher » :
+    on lui donne alors un contrat :
+
+     RequestPermission, et un callback qui reçoit la réponse de
+         l'utilisateur.
+
+     Le launch ouvre la boîte de dialogue du système.
+     * Ce launcher ne sert pas uniquement aux permissions. Il
+
+         sera utilisé également pour prendre une photo, accéder à
+         un fichier, etc.
+
+           Nous y reviendrons.
+
+ Si la permission est déjà accordée, le callback sera
+    immédiatement appelé sans afficher le dialogue à
+    l'utilisateur.
+
+     Une meilleure pratique demeure cependant de vérifier si
+         la permission est accordée avant d'utiliser le launcher.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+PERMISSIONS ­ VÉRIFIER SI UNE PERMISSION EST ACCORDÉE
+
+ Le fait de vérifier si une permission est accordée avant d'appeler le launcher a ses avantages :
+
+     Évite des appels systèmes superflus.
+     Allège le code :Toujours passer par un callback pour effectuer une action alourdit inutilement le code.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+PERMISSIONS ­ BONNES PRATIQUES
+
+ Plusieurs règles doivent être appliquées pour respecter les bonnes pratiques en termes de permissions :
+
+     Demander la permission au moment où le besoin est clair pour l'utilisateur.
+
+           Éviter de demander toutes les permissions au lancement de l'application.
+
+     Expliquer pourquoi avant de demander (écran ou message explicatif).
+     Prévoir une dégradation gracieuse : l'app reste utilisable sans la permission.
+     Ne pas redemander en boucle : après deux refus, le système cesse d'afficher la boîte de dialogue.
+     Si refus définitif : guider vers les paramètres de l'application.
+
+ Il ne faut jamais prendre pour acquis qu'une permission est accordée.Android retire les permissions si elles
+    n'ont pas été utilisées depuis un certain temps.
+
+     Il faut donc toujours s'attendre à ce qu'une permission soit révoquée.
+     Notre code doit gérer la situation et redemander la permission dans cette situation.
+CONTENU DU   Permissions
+COURS
+                 Types de permissions
+                 Déclaration
+                 Déclenchement d'une tâche nécessitant une permission
+
+             Services Android
+
+                 Types de service
+                 Différences
+
+             Service en avant-plan
+             Service en arrière-plan
+
+                 Work Manager
+                 Contraintes
+                 Tâches différées
+                 Tâches périodiques
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES ANDROID
+
+ Qu'est-ce qu'un service dans un contexte Android?
+
+     Composant Android sans interface utilisateur
+     Déclaré dans le Manifest, démarré par le système
+
+ Attention : Un service n'est pas un thread. Son code s'exécute sur le thread principal par défaut.
+
+     Il faut donc toujours le lancer à partir de coroutines / threads issus du bon contexte (IO / Default).
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES ANDROID ­ TYPES DE SERVICE
+
+ Il existe trois types de services sous Android :
+
+     Service en avant-plan
+     Service en arrière-plan
+     Service lié
+
+ Le service lié est un composant qui implémente le modèle client-serveur.
+
+     Il permet à d'autres composants (Activity, Fragment, autre service, etc.) de se connecter (bind) à lui pour interagir
+         directement, envoyer des requêtes, recevoir des résultats et même effectuer de la communication inter-processus (IPC).
+
+     S'applique moins bien sous une architecture MVVM avec Jetpack Compose.
+     Nous n'en aurons donc pas besoin cette session.
+
+ Nous allons donc nous concentrer sur les services en avant-plan et en arrière-plan.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES ANDROID ­ TYPES DE SERVICE ­ DIFFÉRENCES
+
+ Services en arrière-plan :
+
+     Totalement invisible pour l'utilisateur.
+     Risque d'être tuée à tout moment si le système manque de RAM.
+     Cas d'usage typique : Synchronisation des données périodique.
+
+ Service en avant-plan :
+
+     Considéré par le système comme ayant la même priorité qu'un écran actif.
+     Condition obligatoire : Doit afficher une notification permanente tant qu'il s'exécute (depuis Android 13).
+     Cas d'usage typique :
+
+           Lecture de musique (Spotify).
+           GPS (Google Maps).
+           Exportation lourde de données.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES ANDROID ­ HISTORIQUE
+
+ Dans les premières versions d'Android, les règles pour l'exécution de services étaient beaucoup plus souples
+    qu'aujourd'hui. Certaines applications en ont abusé et Google a dû resserrer les règles au fil du temps.
+
+     Depuis Android 8 (Oreo) : une app en arrière-plan ne peut plus démarrer librement des services en arrière-plan.
+     Depuis Android 9 (Pie) : une permission a été introduite pour permettre aux applications d'utiliser un service en avant-plan.
+     Depuis Android 12 (Snow Cone) : démarrer un service avant-plan depuis l'arrière-plan est interdit (sauf exceptions).
+     Depuis Android 13 (Tiramisu) : Une notification permanente est nécessaire pour lancer un service en avant-plan.
+     Depuis Android 14 (Upside Down Cake) : Chaque service en avant-plan doit déclarer son type (mediaPlayback, location,
+
+         camera, dataSync...) et la permission correspondante.
+     Depuis Android 15 (Vanilla Ice Cream) : Les services dataSync ont un plafond de 6 h par période de 24 h.
+
+ Objectif : Préserver la batterie et les ressources.
+CONTENU DU   Permissions
+COURS
+                 Types de permissions
+                 Déclaration
+                 Déclenchement d'une tâche nécessitant une permission
+
+             Services Android
+
+                 Types de service
+                 Différences
+
+             Service en avant-plan
+             Service en arrière-plan
+
+                 Work Manager
+                 Contraintes
+                 Tâches différées
+                 Tâches périodiques
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ MANIFEST
+
+ Pour utiliser un service en avant-
+    plan, il faudra ajouter les éléments
+    suivants au Manifest :
+
+     Les permissions requises
+     La déclaration du service
+
+ Pour notre exemple
+    d'implémentation, considérons un
+    bouton permettant d'exporter la
+    liste des films.
+
+ Exported : Utilisé pour indiquer si
+    une autre application peut lancer le
+    service.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ CRÉATION D'UN SERVICE
+
+ Pour créer un service, la classe devra hériter de la classe Service.
+
+     La méthode onBind sera nulle puisque le service n'est pas un service lié.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ CRÉER UN CANAL DE NOTIFICATION
+
+ Il faudra également créer un canal de notification pour donner du feedback à l'utilisateur.
+
+     Rappel : C'est obligatoire pour un service en avant-plan.
+     Nous reviendrons sur les notifications plus tard cette session.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ CONSTRUIRE UNE NOTIFICATION
+
+ Certaines fonctions devront être incluses pour construire et mettre à jour une notification (pour la progression).
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ FONCTION POUR LANCER LE SERVICE
+
+ Une fonction onStartCommand pourra ensuite être définie et permettra de lancer le service.
+
+     Il faudra d'abord lancer une notification.
+     Lancer ensuite le service avec une portée ServiceScope.
+     Arrêter le service une fois terminé.
+
+ Il y a trois types de retours possibles qui indiquent quoi faire dans le contexte où l'OS manquerait de mémoire et
+    aurait à arrêter le service :
+
+     START_NOT_STICKY : Le système ne recréera pas automatiquement le service.
+     START_STICKY : Le système recrée le service si la mémoire le permet et relance onStartCommand() avec un Intent null.
+
+           Utile pour un lecteur de musique ou une application qui doit rester en vie et prête.
+
+     START_REDELIVER_INTENT : Le système recrée le service et redélivre exactement le même Intent avec les données
+         d'origine.
+
+           Utile pour un téléchargement de fichier critique qui doit absolument reprendre là où il s'est arrêté
+ SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+ SERVICES EN AVANT-PLAN ­ FONCTION POUR LANCER LE SERVICE
+
+ La mise à jour de la
+    notification pour
+    afficher la
+    progression a
+    volontairement été
+    omise ici pour
+    simplifier la méthode.
+
+ Elle fera cependant
+    partie de la
+    démonstration.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ LANCER L'EXÉCUTION DU SERVICE
+
+ Dans l'interface, il faudra appliquer
+    les règles vues précédemment pour
+    demander à l'utilisateur l'accès aux
+    permissions.
+
+     Vérifier si l'utilisateur a déjà les droits
+         et lancer le service si c'est le cas.
+
+     Sinon, utiliser le launcher pour
+         demander la permission.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN AVANT-PLAN ­ LANCER L'EXÉCUTION DU SERVICE
+
+ Dans le cas où l'utilisateur refuse de
+    donner la permission, le service
+    pourra être lancé sans notification.
+
+     Autrement dit, le service doit appeler
+         obligatoirement startForeground() avec
+         une notification.
+
+     Mais advenant un refus, le service ne
+         sera pas bloqué. Ce n'est que la
+         notification qui sera absente.
+
+ Un intent sera utilisé pour lancer le
+    service et des extras pourront être
+    utilisés pour passer des valeurs en
+    paramètres.
+CONTENU DU   Permissions
+COURS
+                 Types de permissions
+                 Déclaration
+                 Déclenchement d'une tâche nécessitant une permission
+
+             Services Android
+
+                 Types de service
+                 Différences
+
+             Service en avant-plan
+             Service en arrière-plan
+
+                 Work Manager
+                 Contraintes
+                 Tâches différées
+                 Tâches périodiques
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ WORKMANAGER
+
+ Il peut arriver que nous ayons besoin d'exécuter une tâche différée ou récurrente qui s'exécuterait en arrière-plan,
+    même lorsque l'app est fermée.
+
+ WorkManager est la solution officielle sous Android pour ce type de tâche.
+
+     Garantie d'exécution : Si le téléphone s'éteint, manque de batterie ou redémarre, WorkManager reprendra la tâche dès que
+         les conditions seront réunies.
+
+     Respect de la batterie : WorkManager regroupe les exécutions pour éviter de réveiller inutilement le processeur du
+         téléphone.
+
+ WorkManager est utilisé pour les tâches de fond qui n'ont pas besoin d'une exécution à la seconde près, mais qui
+    doivent absolument être faites tôt ou tard.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ WORKMANAGER
+
+ Pour utiliser le WorkManager, il faudra ajouter la librairie work-runtime-ktx à build.gradle (app) :
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ CRÉATION DU WORKER
+
+ Un Worker devra hériter de la classe CoroutineWorker.
+
+     Le code à lancer en arrière-plan devra se situer dans la
+         fonction doWork()
+
+     Portez attention au contexte d'exécution pour
+         l'opération asynchrone (Dispatchers.IO)
+
+ La méthode doWork() retourne un objet de type
+    Result, indiquant si l'opération a réussie, échouée ou
+    si un problème temporaire nécessite qu'on relance la
+    tâche ultérieurement.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ CONTRAINTES
+
+ Un des avantages de travailler avec le WorkManager est qu'il est possible de préciser le moment idéal pour
+    exécuter une tâche.
+
+ Principales contraintes :
+
+     NetworkType.CONNECTED : Réseau disponible.
+     NetworkType.UNMETERED : Réseau non limité (Wi-Fi).
+     requiresCharging : L'appareil doit être branché.
+     requiresBatteryNotLow : La batterie de l'appareil ne doit pas être trop basse.
+     requiresStorageNotLow : Le stockage de l'appareil ne doit pas être trop bas.
+     requiresDeviceIdle : L'appareil doit être inactif.
+
+ Pour voir d'autres contraintes : https://developer.android.com/reference/android/app/job/JobInfo.Builder
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ TÂCHES DIFFÉRÉES
+
+ Une tâche peut être lancée de façon ponctuelle dans un délai prédéfini.
+
+     Le délai spécifié est une fenêtre indicative ou un délai minimum.
+
+           Pour une heure précise, il faudrait plutôt utiliser l'AlarmManager.
+
+     Si les contraintes ne sont pas respectées au moment d'exécuter la tâche, celle-ci sera mise en attente.
+
+           Dès que les contraintes seront respectées, la tâche sera alors exécutée.
+
+ En commentaires, on peut voir qu'il est possible de passer un paramètre au worker.
+
+     Celui-ci pourrait être récupéré de la façon suivante dans le worker : inputData.getInt("ID_FILM", -1)
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ TÂCHES PÉRIODIQUES
+
+ Certaines tâches doivent plutôt être exécutées périodiquement, selon un intervalle prédéterminé.
+
+     Si la tâche existe déjà, on peut la conserver (KEEP) ou la remplacer (REPLACE).
+
+ Règle Android stricte : L'intervalle minimum autorisé pour une tâche périodique est de 15 minutes (pour
+    préserver la batterie).
+
+     Si on planifie une tâche avec un intervalle plus petit, le WorkManager réajustera automatiquement l'intervalle à 15 minutes.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ TÂCHES PÉRIODIQUES
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ CYCLE DE VIE D'UNE TÂCHE
+
+ Une tâche possède son propre cycle de vie et passe par les états suivants:
+
+     ENQUEUED : En attente que les contraintes soient remplies.
+     RUNNING : En cours d'exécution dans le Worker.
+     SUCCEEDED / FAILED : États finaux terminés.
+     RETRY : En attente d'une nouvelle tentative après un échec temporaire.
+     CANCELLED :Annulée manuellement par le code.
+
+ Une fois qu'une tâche passe à SUCCEEDED ou FAILED, son cycle de vie est terminé.
+
+     Seules les tâches périodiques repassent à ENQUEUED après chaque exécution réussie.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ CYCLE DE VIE D'UNE TÂCHE
+
+ Il est possible de suivre l'état d'une tâche.
+
+     Cela peut s'avérer pratique dans un tableau de bord.
+
+ WorkManager s'intègre parfaitement avec Jetpack Compose
+    grâce aux Flow.
+
+     Il serait ainsi possible d'afficher un indicateur de chargement dans
+         votre interface utilisateur pendant que votre Worker travaille en
+         arrière-plan.
+SERVICES,TÂCHES EN ARRIÈRE-PLAN ET PERMISSIONS
+SERVICES EN ARRIÈRE-PLAN ­ EN RÉSUMÉ
+
+Critère                               Coroutine     Service en avant-plan       Service en arrière-plan
+                                 (viewModelScope)           (Service)               (WorkManager)
+Exécution
+                                         Immédiate            Immédiate              Différée / Périodique
+
+Survit à la fermeture de l'UI ?  Non                Oui                         Oui
+
+Survit au redémarrage du         Non                Non                         Oui
+téléphone ?
+
+Notification visuelle requise ?  Non                Oui (Obligatoire)           Non (Optionnelle)
+
+Cas typique dans DemoFilms       Recherche OMDb en  Export PDF / CSV / JSON du  Resynchronisation
+                                          direct                catalogue         hebdomadaire
+

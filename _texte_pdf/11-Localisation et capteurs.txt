@@ -1,0 +1,357 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #11 ­ LOCALISATION ET CAPTEURS
+
+PAR : SÉBASTIEN HUOT
+LOCALISATION ET CAPTEURS
+INTRODUCTION
+
+ Jusqu'ici, nos applications interagissent avec des serveurs, des utilisateurs et des bases de données.
+
+ Une des possibilités intéressantes des appareils mobiles est qu'ils sont en mesure d'interagir avec leur
+    environnement à l'aide de différents capteurs :
+
+     GPS
+     Accéléromètre
+     Gyroscope
+     Magnétomètre (boussole)
+     Etc.
+
+ C'est ce que nous couvrirons comme sujet aujourd'hui.
+CONTENU DU   Localisation
+COURS        Capteurs
+LOCALISATION ET CAPTEURS
+LOCALISATION
+
+ La localisation est une donnée fréquemment utilisée, mais qui a un statut particulier, puisqu'elle peut être obtenue
+    de différentes façons.
+
+ La localisation est utilisée entre autres pour les fonctionnalités suivantes :
+
+     Pour rechercher des adresses à proximité
+     Pour enregistrer un trajet
+     Pour offrir de la publicité ciblée.
+
+ Bien qu'elle offre bien des possibilités, il s'agit de l'une des informations les plus personnelles qui existent.
+
+     Chaque décision technique (la précision, la fréquence, la durée) est aussi une décision de respect de la vie privée.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ DEUX OPTIONS
+
+ Il existe deux façons d'obtenir la position sur un appareil Android :
+
+Fourni par      LocationManager                   Fused Location Provider
+Sources         Le framework Android              Google Play services
+Batterie        À choisir soi-même (GPS, réseau)  Combine automatiquement les sources
+Recommandation  À gérer soi-même                  Optimisée
+                Appareils sans services Google    Choix par défaut
+
+ LocationManager vous oblige à choisir vous-même entre GPS et réseau
+ Fused Location Provider fait ce choix à votre place, avec de meilleurs résultats pour moins de batterie.
+
+     C'est la solution recommandée par Google.
+     Sa seule contrainte : elle dépend des services Google Play, donc elle est absente sur certains appareils.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ D'OÙ PROVIENT LA POSITION ?
+
+ La position peut être obtenue de différentes façons :
+
+     GPS
+
+           Précis à quelques mètres près
+           Coûteux en batterie
+           Perte du signal fréquent (tunnel, sous-sol, etc.)
+
+     Wi-Fi et réseau cellulaire
+
+           Moins précis (de quelques dizaines à plusieurs centaines de mètres)
+           Peu coûteux en batterie
+           Fonctionne bien à l'intérieur
+
+     Fused
+
+           Choisit et combine selon la précision demandée
+           Ce sera à nous d'indiquer ce niveau de précision
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ LIBRAIRIE
+
+ Comme Fused Location Provider a une dépendance des services Google Play, il faudra l'inclure dans notre
+    build.Gradle (App).
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ PERMISSIONS
+
+ Depuis Android 12, quand vous demandez la position précise, l'utilisateur voit
+    un choix : précise ou approximative.
+
+     Il peut refuser la précision tout en acceptant l'approximation.
+
+ La documentation de Google précise même que les applications ne disposant
+    que de la position approximative peuvent recevoir des positions plus lentes et
+    volontairement imprécises.
+
+     Votre application doit fonctionner dans les deux cas.
+
+Permission              Précision
+ACCESS_COARSE_LOCATION  Approximative (quelques centaines de
+ACCESS_FINE_LOCATION    mètres)
+                        Précise (GPS)
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ PERMISSIONS
+
+ Les deux permissions sont de type dangereux.
+
+ Pour la demande, on réutilise exactement le
+    mécanisme qu'auparavant, mais avec le contrat
+    RequestMultiplePermissions, qui reçoit un
+    tableau de permissions.
+
+ On demande les deux ensembles : c'est ce qui
+    permet au système d'afficher le choix
+    précis/approximatif.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ POUR UNE UTILISATION EN ARRIÈRE-PLAN
+
+ Il existe une permission spécifique pour utiliser la localisation lorsque l'application est fermée :
+    ACCESS_BACKGROUND_LOCATION
+
+     Google Play examine ces demandes de près.
+
+ Depuis Android 11 : à demander séparément, après la permission de premier plan.
+
+ Alternative : un service foreground de type location avec une notification visible.
+
+     Comme Google Maps.
+
+ Suivre l'utilisateur quand l'application est fermée est la forme la plus intrusive de localisation.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ LECTURE PONCTUELLE
+
+ Pour une lecture ponctuelle, il y a deux options :
+
+     lastLocation est instantanée, mais peut retourner null si l'appareil n'a rien en mémoire, ou une position vieille de plusieurs
+         heures
+
+     getCurrentLocation va interroger pour obtenir la position actuelle.
+
+ Un peu comme en C#, les API de Google retournent des Task, pas des fonctions suspend : l'extension await() les
+    relie aux coroutines.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ LECTURE EN CONTINU
+
+ Pour suivre un déplacement, on décrit une requête
+    avec un LocationRequest.Builder, on fournit un callback
+    qui reçoit les positions, et on démarre.
+
+ 10_000L : Intervalle souhaité de 10 secondes entre
+    chaque position reçue.
+
+ setMinUpdateIntervalMillis(5_000L) :
+    L'intervalle minimal explicite. Barrière de sécurité.
+
+ setMinUpdateDistanceMeters(20f) : Ne doit
+    pas déclencher de nouvelle mise à jour de position
+    tant que l'appareil ne s'est pas déplacé d'au moins 20
+    mètres par rapport à la dernière position enregistrée
+
+ maxUpdates / duration : S'arrête après N
+    positions ou après un temps.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ DÉFINIR LA PRIORITÉ
+
+ La priorité aura un impact sur la précision et l'utilisation de la batterie.
+
+ PRIORITY_HIGH_ACCURACY : Utilise le GPS.Très précis mais gourmand.
+ PRIORITY_BALANCED_POWER_ACCURACY : Compromis (quelques centaines de mètres).
+ PRIORITY_LOW_POWER : Très économe, grossier.
+ PRIORITY_PASSIVE : Aucune demande : reçoit les positions demandées par d'autres applications.
+
+ Choisissez la priorité qui correspond le plus à votre besoin.
+
+     Une application météo n'a pas besoin d'utiliser une priorité PRIORITY_HIGH_ACCURACY.
+     Faites des tests pour trouver le meilleur compromis.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ ARRÊT DE LA LECTURE
+
+ Lorsque la lecture n'est plus utile, il ne faut pas oublier d'arrêter les mises à jour.
+
+ Un oubli pourrait affecter largement la batterie du téléphone.
+
+     Un utilisateur qui s'en rend compte aura le réflexe de désinstaller l'application.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ UTILISATION D'UN FLOW
+
+ Il est possible et même souhaitable d'utiliser un flux de
+    données pour recevoir les données de localisation.
+
+ L'interface pourra ainsi se mettre à jour
+    automatiquement.
+
+ Le bloc awaitClose s'exécute quand plus personne
+    n'écoute : on y arrête les mises à jour.
+
+ Combiné avec stateIn et WhileSubscribed(5000) dans le
+    ViewModel, la localisation s'arrête automatiquement
+    quand l'écran disparaît, sans qu'on ait à y penser.
+LOCALISATION ET CAPTEURS
+LOCALISATION ­ DANS L'ÉMULATEUR
+
+ Pour tester la position dans l'émulateur, il faudra
+    définir une localisation.
+
+     Contrôles étendus ()  Location : position
+         unique, ou itinéraire (fichier GPX/KML) avec
+         vitesse.
+
+ Il faudra aussi éviter d'utiliser la priorité
+    PRIORITY_BALANCED_POWER_ACCURACY
+
+     Cette priorité utilise parfois les données du Wifi
+         pour localiser. Sur l'émulateur, la position sera
+         définie comme étant au siège social de Google en
+         Californie.
+CONTENU DU   Localisation
+COURS        Capteurs
+LOCALISATION ET CAPTEURS
+CAPTEURS
+
+ Un appareil mobile possède une multitude de capteurs. En voici quelques-uns :
+
+     Les capteurs de mouvements
+
+           Accéléromètre
+           Gyroscope
+
+     Les capteurs de position
+
+           Magnétomètre
+           Rotation
+           GPS
+
+     Les capteurs d'environnement
+
+           Lumière
+           Pression
+           Proximité
+           Température
+LOCALISATION ET CAPTEURS
+CAPTEURS
+
+ Pour notre cours d'aujourd'hui, nous nous concentrerons sur deux capteurs de mouvement :
+
+     L'accéléromètre : Pour détecter un mouvement brusque sur le téléphone.
+     Gyroscope : Pour effectuer un effet sur une image.
+
+ L'objectif ici sera de démontrer le mécanisme général, il n'en demeure pas moins que pour chaque utilisation de
+    capteur, un minimum de recherche est requis au préalable.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ SENSORMANAGER
+
+ Le SensorManager est le point d'entrée pour l'utilisation des capteurs.
+
+ La méthode getDefaultSensor retourne le capteur demandé, ou null s'il n'existe pas.
+
+     Il faudra gérer la possibilité d'un null puisque nous ne pouvons pas prendre pour acquis que tous les appareils possèdent le
+         capteur.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ SENSOREVENTLISTENER
+
+ Pour recevoir les données d'un capteur, il faut
+    créer un SensorEventListener.
+
+ On doit ensuite l'enregistrer auprès du
+    gestionnaire (SensorManager) pour un capteur
+    et une fréquence.
+
+     À chaque mesure onSensorChanged est
+         appelée avec un tableau de valeurs.
+
+     Attention : Le système réutilise ce tableau, donc
+         si vous stockez la référence plutôt qu'une copie,
+         vos données changeront.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ CYCLE DE VIE
+
+ Un capteur qu'on oublie d'arrêter continue de
+    consommer de la batterie.
+
+ En développement classique, on s'inscrit dans
+    onResume et on se désinscrit dans onPause.
+
+ Avec la même technique callbackFlow que pour la
+    localisation, la désinscription devient automatique quand
+    l'interface cesse de collecter.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ LA FRÉQUENCE D'ÉCHANTILLONAGE
+
+ Il existe quatre fréquences d'échantillonnage.
+
+ Comme vous vous en doutez probablement, la fréquence aura un impact sur la batterie.
+
+     Il est donc important de choisir la fréquence la plus basse qui correspond à nos besoins.
+
+           Exemple : Pour détecter une secousse, NORMAL ou UI suffit largement.
+
+     Les très hautes fréquences (SENSOR_DELAY_FASTEST) sont pour des cas spécialisés, et depuis Android 12, elles exigent
+         une permission déclarée.
+
+Constante             Environ
+SENSOR_DELAY_NORMAL   5 mesures/s
+SENSOR_DELAY_UI       ~16 mesures/s
+SENSOR_DELAY_GAME     ~50 mesures/s
+SENSOR_DELAY_FASTEST  Aussi vite que possible
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ ACCÉLÉROMÈTRE
+
+ Mesure l'accélération selon les axes x, y et z en m/s².
+
+     Important : Les axes sont ceux de l'appareil.
+
+ Cette mesure inclut la gravité.
+
+     Un téléphone posé sur la table affiche environ 9,8 m/s² vers le haut
+
+ Pour détecter une secousse, on calcule la magnitude de l'accélération et on la divise par la gravité.
+
+     1 = immobile.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ GYROSCOPE
+
+ Mesure la vitesse de rotation autour des trois axes, en radians par seconde
+
+     Immobile : valeurs proches de 0
+
+ Le gyroscope répond à une autre question : à quelle vitesse l'appareil tourne-t-il ?
+
+ L'accéléromètre et le gyroscope sont complémentaires.
+
+     Les applications sérieuses, comme la réalité augmentée ou la navigation, les combinent.
+     Android offre d'ailleurs des capteurs « virtuels » qui font déjà cette fusion, comme l'accélération linéaire, qui retire la gravité
+
+         pour vous.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ GYROSCOPE ­ BRUIT
+
+ Chaque mesure contient du bruit.
+
+     La donnée brute saute sans arrêt.
+     Un lissage très simple, qui garde une part de l'ancienne valeur, règle la plupart des cas.
+     C'est un compromis entre stabilité et réactivité.
+
+ Il faut donc effectuer un lissage simple.
+
+     Plus alpha est grand, plus c'est lisse, mais plus la réaction est lente.
+LOCALISATION ET CAPTEURS
+CAPTEURS ­ GYROSCOPE ­ TESTER LES CAPTEURS
+
+ Pour tester les capteurs de mouvement dans l'émulateur, il faudra utiliser les contrôles étendus.
+
+     Contrôles étendus  Virtual sensors : incliner, tourner, secouer l'appareil virtuel
+
+ Appareil physique : indispensable pour valider le comportement réel.
+
+     Le bruit et la sensibilité réels ne se reproduisent bien que sur un vrai appareil.
+
+ Toujours tester le cas « capteur absent ».
+

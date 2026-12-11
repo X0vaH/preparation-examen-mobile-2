@@ -1,0 +1,244 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #5 ­ NAVIGATION ET INTERFACE
+AVANCÉE AVEC COMPOSE
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   Navigation
+COURS
+                 Concepts fondamentaux
+                 Configuration des routes
+
+             Menus
+
+                 Scaffold
+
+             Dialogues
+
+                 Dialogs
+                 Bottom sheets
+                 Popups
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+NAVIGATION ­ CONCEPTS FONDAMENTAUX
+
+ Jetpack Compose propose un concept de navigation centralisé entre les différentes fonctions Composable.
+
+ Pour gérer la navigation, il faudra utiliser un NavController, qui permettra de :
+
+     Gérer la pile d'écran.
+     Exposer les fonctions permettant de se déplacer.
+
+ Documentation : https://developer.android.com/guide/navigation/navcontroller
+
+ Pour conserver une structure saine, il faudra appliquer la règle suivante :
+
+     Les composables d'écran ne doivent jamais dépendre directement de l'instance du NavController.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+NAVIGATION ­ CONCEPTS FONDAMENTAUX
+
+ Pour être en mesure de mettre en place un système de
+    navigation, il faudra également utiliser les composables
+    suivants :
+
+     NavHost : Conteneur qui affiche l'écran courant. Il associe
+         chaque "route" (une chaîne de caractères qui identifie un
+         écran) à un composable précis.
+
+           Lors de son instanciation, il faudra lui fournir le NavController et
+               la destination de départ.
+
+     NavGraph : Le graphe qui cartographie toutes les
+         destinations possibles. Sera défini à l'intérieur du NavHost.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+NAVIGATION ­ CONFIGURATION DES ROUTES
+
+ Avant de se lancer dans la gestion de la navigation, il faut tout d'abord définir les différentes routes possibles.
+
+ Depuis sa version 2.8 publiée en 2024, Navigation Compose supporte la navigation sûre au niveau du typage
+    (Navigation Type-Safe) à l'aide de Kotlin Serialization, remplaçant ainsi l'utilisation historique des routes sous forme
+    de chaînes de caractères.
+
+ Il sera donc important d'ajouter au projet les librairies de Navigation Compose et de Kotlin Serialization.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+NAVIGATION ­ CONFIGURATION DES ROUTES
+
+ Une fois ces librairies importées, il sera possible de définir des objets pour les différentes routes statiques ou des
+    data-class pour celles recevant des informations en paramètre.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+NAVIGATION ­ DÉFINIR LE GRAPHE DE NAVIGATION
+
+ Il sera ensuite possible d'utiliser un composable
+    NavHost pour définir le graphe de navigation
+    (NavGraph).
+
+ NavBackStackEntry : Conserve l'état de la
+    destination courante.
+
+      toRoute() : Extrait et sérialise automatiquement
+         l'objet transmis.
+
+ navController
+
+      popBackStack() : Permet de revenir à l'écran
+         précédent. Évite ainsi de cumuler des instances
+         dans la pile.
+
+      navigate() : Permet de définir une navigation
+         lorsqu'on clique sur le bouton details.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+NAVIGATION ­ NAVCONTROLLER ­ POPUPTO
+
+ Il faut toujours garder en tête la pile de navigation lorsqu'on navigue dans notre application.
+
+     On gère entres autres le retour en arrière avec popBackStack()
+
+ Comment gérer un raccourci vers une page directement à partir d'un menu toujours affiché ?
+
+     On pourra utiliser popUpTo<NomDeLaRoute> : Si la page où l'on souhaite aller est déjà dans la pile, videra la pile jusqu'à
+         celle-ci. Utile lorsqu'il est possible de naviguer plus loin dans la structure à partir de cette page.
+
+     launchSingleTop = true : Évite de superposer plusieurs fois une même destination sur la pile de navigation.
+CONTENU DU   Navigation
+COURS
+                 Concepts fondamentaux
+                 Configuration des routes
+
+             Menus
+
+                 Scaffold
+
+             Dialogues
+
+                 Dialogs
+                 Bottom sheets
+                 Popups
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+MENUS
+
+ Il pourra être utile dans notre application de définir différents menus pour faciliter la navigation ou pour offrir
+    simplement des options aux utilisateurs.
+
+ Le composable Scaffold fournira alors des emplacements pour les éléments structurels standards d'un écran :
+
+     Une barre supérieure : topBar
+     Une barre inférieure : bottomBar
+     Un bouton d'action flottant : floatingActionButton
+
+ Documentation : https://developer.android.com/develop/ui/compose/components/scaffold
+
+ Important : Il faudra transférer le padding intérieur de ce composable au composable gérant l'affichage.
+
+     Si ce n'est pas fait, le contenu risque de se retrouver caché derrière le menu.
+     Il faut donc s'assurer que nos fonctions composables puissent recevoir un Modifier en paramètre.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+MENUS ­ EXEMPLE ­ TOPBAR
+
+                                              Récupération de
+                                              l'identifiant fourni
+                                              en paramètre et
+                                              transfert au
+                                              constructeur du
+                                              ViewModel
+
+                                              Utilisation du
+                                              composable de
+                                              menu
+
+                                              Chargement du
+                                              contenu avec
+                                              transfert du padding
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+MENUS ­ AUTRES EXEMPLES
+
+ Le code utilisé pour la génération des barres de navigation étant assez volumineux, nous verrons d'autres
+    exemples lors de la démo en classe :
+
+     Dans l'écran d'affichage de la liste de films : topBar avec DropDownMenu pour changer la façon de trier les données.
+     Dans l'écran de détails d'un film : topBar permettant de supprimer un film (diapo précédente).
+     Dans l'ensemble de l'application : bottomBar permettant des raccourcis vers la liste des films et la page « à propos ».
+
+ Lors de l'utilisation d'un DropDownMenu, il faudra renseigner la propriété expanded qui indiquera si le menu est
+    ouvert ou non, avez-vous une idée de la mécanique que nous pourrions mettre en place pour gérer cela ?
+
+     Menu fermé  Clic sur le menu  Recomposition  Menu ouvert  Sélection d'une option  Recomposition  ...
+
+ Documentation sur les menus : https://developer.android.com/develop/ui/compose/components/menu
+CONTENU DU   Navigation
+COURS
+                 Concepts fondamentaux
+                 Configuration des routes
+
+             Menus
+
+                 Scaffold
+
+             Dialogues
+
+                 Dialogs
+                 Bottom sheets
+                 Popups
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY
+
+ Il existe plusieurs façons de faire afficher une boîte par-dessus le contenu actuel d'un écran :
+
+     Dialogs
+     Bottom Sheets
+     Popups
+
+ En Compose, un dialogue n'est pas une nouvelle Activity, ni un Fragment. C'est plutôt un composable spécial géré
+    dans une sous-fenêtre.
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ DIALOGS
+
+ La boîte de dialogue sera régulièrement utilisée pour valider ou confirmer une information.
+
+ Deux options s'offrent à nous pour les dialogues :
+
+     AlertDialog : Pour les messages avec option confirmer / annuler. Les boutons sont configurables.
+
+           Plutôt clé en main comme solution.
+
+     Dialog : Lorsque le formulaire est plus complexe, il est alors possible de le personnaliser.
+
+ Documentation : https://developer.android.com/develop/ui/compose/components/dialog
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ DIALOGS ­ ALERTDIALOG
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ DIALOGS ­ ALERTDIALOG
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ DIALOGS ­ DIALOG
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ DIALOGS ­ DIALOG
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ BOTTOM SHEETS
+
+ Le bottom sheet permet d'ajouter une fenêtre superposée dans le bas de l'écran.
+
+ On travaille habituellement avec ces fenêtres de deux façons :
+
+     Modal : S'affiche au-dessus de tout l'écran avec un fond assombri. Idéal pour des
+         choix contextuels ou des actions secondaires rapides.
+
+     Persistant : Section présente en permanence comme dans Google Maps. Ne bloque
+         pas l'interface principale. Il faudra alors utiliser BottomSheetScaffold.
+
+ Documentation :
+
+     https://developer.android.com/develop/ui/compose/components/bottom-sheets
+     https://developer.android.com/reference/kotlin/androidx/compose/material3/BottomS
+
+         heetScaffold.composable
+NAVIGATION ET INTERFACE AVANCÉE AVEC COMPOSE
+COMPOSANTS D'OVERLAY ­ POPUP
+
+ Lorsqu'on souhaite afficher une infobulle au-dessus d'un élément, il est
+    possible d'utiliser la fonction popup.
+
+ Documentation :
+
+     https://developer.android.com/reference/kotlin/androidx/compose/ui/window/
+         package-summary
+

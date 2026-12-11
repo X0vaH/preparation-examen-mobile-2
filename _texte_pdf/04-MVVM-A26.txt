@@ -1,0 +1,376 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #4 ­ MVVM
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+ÉTAT LOCAL ET RECOMPOSITION
+
+ Nous avons vu jusqu'à présent qu'un composable est en fait une fonction.
+
+     Ce qui implique qu'il n'y a pas de mémoire entre deux appels.
+
+ Avec Jetpack Compose, l'interface utilisateur est le reflet direct d'un état.
+
+ Lorsque l'état observé est modifié, le processus de recomposition est alors appelé.
+
+ C'est bien en théorie, mais ça laisse plusieurs questions en suspend. Nous allons tenter de démêler tout ça
+    aujourd'hui.
+MODEL VIEW VIEWMODEL
+ÉTAT LOCAL ET RECOMPOSITION ­ REMEMBER, MUTABLESTATEOF
+
+ Pour qu'un composable puisse conserver une valeur entre deux compositions, il faudra utiliser deux concepts :
+
+     remember : Permettra de conserver les valeurs pendant les recompositions.
+     mutableStateOf : Rendra la valeur observable par Compose.
+
+ Exemple :
+
+            Cette solution est
+            semi-fonctionnelle
+            puisque le compteur
+            sera réinitialisé
+            lorsque l'activity sera
+            détruite.
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+STATE HOISTING
+
+ Nous avons vu jusqu'à présent qu'il fallait toujours travailler dans l'optique de rendre un composable le plus
+    réutilisable possible.
+
+     Il faut donc le rendre stateless et l'isoler autant que possible de toute logique métier.
+
+ Le concept de State Hoisting va dans ce sens :
+
+     Les données descendent du composant vers le composant enfant.
+     Les événements remontent du composant enfant vers le composant parent.
+
+ Ce concept devra toujours être appliqué afin de conserver une structure constante et adéquante.
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+LIMITES DE LA GESTION D'ÉTAT LOCAL
+
+ Tel que mentionné précédemment, il ne suffira pas d'utiliser remember { mutableStateOf(...) } pour gérer
+    l'état d'un élément affiché.
+
+ Cette façon de fonctionner comporte ses limites :
+
+     Perte de données lors de la rotation d'écran : Les données en mémoire (remember) sont détruites lorsque l'activité
+         est recréée.
+
+     Couplage fort : Si l'écran gère les appels réseau/BD, l'UI devient une classe illisible et impossible à tester.
+     Incohérence : Gérer plusieurs variables d'état indépendantes (chargement, données affichées, erreurs) mène à des états
+
+         incohérents.
+
+ La solution préconisée par Google : Utiliser une structure Model-View-ViewModel.
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+ARCHITECTURE MVVM
+
+ L'architecture MVVM est une
+    structure qui permet de séparer
+    clairement l'affichage visuel, la
+    logique qui gère les données et
+    les données elles-mêmes.
+
+ Son objectif principal est de
+    rendre l'application plus facile à
+    maintenir, à tester et à faire
+    évoluer en évitant de tout
+    mélanger au même endroit.
+
+                                        source : Gemini
+MODEL VIEW VIEWMODEL
+MVVM ­ MODEL
+
+ Le modèle est la couche qui englobe la définition des données et la mécanique permettant de récupérer et
+    modifier celles-ci. Quelques exemples :
+
+     Classes de données (Ex : Film.kt)
+     Les repositories permettant d'obtenir / modifier les données à partir de :
+
+           Bases de données
+           Fichiers
+           API
+           Etc.
+MODEL VIEW VIEWMODEL
+MVVM ­ VIEW
+
+ La vue représente principalement ce que l'on voit (l'interface graphique).
+
+ Son rôle est d'afficher les informations à l'écran et de détecter ce que fait l'utilisateur.
+
+     Elle ne prend aucune décision.
+
+ Exemples :
+
+     FilmCard.kt
+     FilmScreen.kt
+     MainActivity.kt
+     Etc.
+MODEL VIEW VIEWMODEL
+MVVM ­ VIEWMODEL
+
+ C'est ici qu'une couche est ajoutée qui permettra de faire le pont entre la Vue et le Modèle.
+
+ Différentes tâches sont associées au ViewModel :
+
+     Il reçoit les actions de l'utilisateur venant de la vue. En d'autres mots, c'est dans cette couche que sont gérées les
+         événements.
+
+     Il récupère les informations nécessaires du modèle.
+     Il prépare et fournit les données dans un format prêt à être affiché par la vue.
+     Il est le gardien et gestionnaire de l'état de l'interface utilisateur.
+
+           Via un UIState que nous verrons dans les prochaines diapos.
+
+ Nous aurons normalement un ViewModel par écran d'affichage.
+
+     Important : Chaque classe héritera de la classe ViewModel.
+MODEL VIEW VIEWMODEL
+MVVM ­ LES AVANTAGES
+
+ L'utilisation de cette structure apporte des avantages considérables :
+
+     Autonomie de l'affichage : La Vue se contente de "réagir" automatiquement quand les données du ViewModel changent.
+     Survie aux rotations : L'interface se redessine, mais le ViewModel reste intact en mémoire sans perdre le travail en cours.
+     Code propre et testable : Comme le ViewModel ne contient aucun composant graphique, il est très simple de tester sa
+
+         logique de manière automatisée.
+
+ Et pourquoi pas MVC?
+
+     L'Activity jouerait deux rôles, soit la vue et le contrôleur.
+
+           Même en créant une couche supplémentaire pour le contrôleur, il devient difficile d'interagir avec les Activity puisqu'elles ont leur propre
+               cycle de vie.
+
+     À la rotation d'écran, le fait de détruire l'Activity rendra difficile la conservation de l'état des données.
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+ÉTAT D'UN ÉCRAN
+
+ Revenons un peu à la gestion de l'état.
+
+     Nous avons vu qu'il est possible de conserver un état à l'aide de remember et mutableStateOf.
+     Avec le ViewModel, il sera maintenant possible de conserver les données au-delà de la vue.
+
+           Nous pourrons utiliser les coroutines Kotlin pour charger les données sans affecter le Thread principal.
+           Nous pourrons également utiliser une portée viewModelScope pour lier les données au cycle de vie du ViewModel.
+
+ Ce sont des points intéressants, mais qu'est-ce qu'on devrait conserver comme état ?
+
+     Instinctivement, on peut penser aux données associées à nos bases de données.
+
+           Vrai, mais on peut pousser ça plus loin.
+
+     Le mieux serait de considérer l'état de l'écran associé.
+
+           Cela permettra de gérer les données, mais aussi les validations en cours et tout autre état possible (chargement, etc.)
+MODEL VIEW VIEWMODEL
+ÉTAT D'UN ÉCRAN ­ UISTATE
+
+ Chaque écran d'interface devrait donc avoir
+    deux classes associées :
+
+     Un UiState
+     Un ViewModel
+
+ Dans cet exemple :
+
+     films : Représente les données à afficher
+     isLoading : Booléen pour indiquer lorsque
+
+         l'écran est en chargement
+     errorMessage : Message d'erreur
+
+         possiblement généré par une exception.
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+STATEFLOW / COLLECTASSTATEWITHLIFECYCLE
+
+ Au dernier cours, nous avons testé un flux de données Flow pour simuler un chargement plus lent d'une liste de
+    films.
+
+ Imaginons maintenant que ce ne soit plus des données de films qui sont reçus successivement mais plutôt des
+    états associés à l'écran en cours d'affichage.
+
+     On utilisera alors un StateFlow pour stocker l'état de notre écran.
+     Ce flux permettra d'enchaîner une série d'états permettant de mettre à jour l'UI.
+     Exemple :
+
+           En cours de chargement  Affichage de la liste de films  Affichage du film sélectionné  Erreur  ...  ...
+
+ Le principe derrière ce mécanisme est que Compose observe le StateFlow représentant l'état de l'écran.
+
+     Il suffira donc de mettre à jour cet état pour forcer une recomposition.
+MODEL VIEW VIEWMODEL
+STATEFLOW / COLLECTASSTATEWITHLIFECYCLE
+
+ Concrètement, dès que l'état sera modifié, il faudra
+    appeler la fonction update et modifier la donnée
+    qui est impliquée dans la mise à jour.
+
+ Comme notre classe d'état est une data class, il
+    sera facile de créer un nouvel état à partir de l'état
+    précédent à l'aide de la fonction copy().
+
+ L'état de l'écran sera modifiable à l'intérieur de la
+    classe (MutableStateFlow), mais sera
+    uniquement disponible en lecture à l'extérieur de
+    celle-ci (Flow).
+MODEL VIEW VIEWMODEL
+STATEFLOW / COLLECTASSTATEWITHLIFECYCLE
+
+ Pour observer un StateFlow dans Compose de manière efficace et sécurisée vis-à-vis du cycle de vie Android, on
+    utilise collectAsStateWithLifecycle().
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+EN RÉSUMÉ ­ VIEWMODEL
+
+ Le UiState sera conservé par le ViewModel.
+
+      Celui-ci sera modifiable uniquement à
+         l'interne (MutableStateFlow)
+
+      Il sera disponible en lecture pour la View
+         (StateFlow)
+
+ Lorsque l'état change comme lors de la
+    sélection d'un film, l'état est mis à jour, ce qui
+    forcera une recomposition.
+MODEL VIEW VIEWMODEL
+EN RÉSUMÉ ­ VIEWMODEL
+
+ Pour le chargement des données, l'état de
+    chargement sera initialement mis à true, ce qui
+    permettra d'afficher une progression.
+
+ Lorsque le chargement sera complété, la liste
+    de films est mise à jour et l'indicateur de
+    chargement passe à false. L'écran affichera alors
+    la liste des films.
+
+ Un mécanisme de gestion d'erreur permettra
+    d'afficher celle-ci.
+MODEL VIEW VIEWMODEL
+EN RÉSUMÉ ­ VIEW
+
+ Dans l'interface, on précisera la classe de ViewModel
+    associée.
+
+ On pourra ensuite récupérer l'état de l'écran et créer
+    l'affichage à partir de celui-ci.
+CONTENU DU   État local et recomposition
+COURS
+                 Remember
+                 mutableStateOf
+
+             State hoisting
+             Limites de la gestion d'état local
+             Architecture MVVM
+             État d'un écran (UI State)
+             StateFlow / collectAsStateWithLifecycle
+             En résumé
+
+             Séparation UI / logique
+MODEL VIEW VIEWMODEL
+SÉPARATION UI / LOGIQUE
+
+ Après avoir appliqué ces principes dans l'architecture, les activities de votre projet devraient être pratiquement
+    vides.
+
+ L'activity chargera donc un Composable qui pourra lire son propre ViewModel.
+
+ Toute la logique, l'état et les cas d'erreur sont maintenant gérés dans le ViewModel, qui devient testable
+    indépendamment de l'interface
+

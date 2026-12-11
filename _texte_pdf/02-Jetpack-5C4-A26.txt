@@ -1,0 +1,478 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #2 ­ INTRODUCTION JETPACK
+COMPOSE
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   Survol d'un projet Android Studio Kotlin
+COURS        Introduction à JetPack Compose
+             Les bonnes pratiques
+INTRODUCTION JETPACK COMPOSE
+SURVOL D'UN PROJET ANDROID STUDIO KOTLIN
+
+ Pour cette session, nous allons utiliser des projets utilisant Kotlin et Jetpack Compose.
+
+ Avant de se lancer dans le fonctionnement de Jetpack, jetons un coup d'oeil à la structure de ce type de projet.
+INTRODUCTION JETPACK COMPOSE
+
+SURVOL D'UN PROJET
+
+ manifests : Contient le fichier AndroidManifest.xml. Il déclare les composants
+    essentiels de l'application (activités, services), les permissions requises (Internet,
+    caméra) et la configuration globale.
+
+ kotlin+java : Regroupe le code source de l'application répertorié par noms de
+    paquets (packages). C'est ici que réside la logique métier, les classes et les composants
+    de l'interface utilisateur, ainsi que les fichiers de tests unitaires et d'intégration.
+
+ res : Rassemble toutes les ressources non-code : images et icônes (drawable),
+    interfaces XML (layout), chaînes de texte, couleurs et thèmes (values), ou fichiers
+    médias (raw).
+
+ ui.Theme : Présent dans les projets utilisant Jetpack Compose, ce sous-dossier
+    (généralement situé dans le package principal) contient la configuration du thème visuel
+    (couleurs, typographies, formes et règles MaterialTheme).
+
+ keepRules : Contient le fichier proguard-rules.pro (ou règles R8). Il définit quelles
+    classes ou méthodes ne doivent pas être optimisées, obfusquées ou supprimées lors de
+    la compilation en version Release.
+
+ Gradle Scripts (Project) : Le fichier build.gradle.kts du projet (niveau racine). Il
+    configure les dépôts, les dépendances globales et les plugins communs à l'ensemble du
+    projet.
+
+ Gradle Scripts (Module :app) : Le fichier build.gradle.kts du module. Il définit les
+    paramètres de compilation spécifiques à l'application (SDK cible, version, dépendances
+    de bibliothèques externe).
+CONTENU DU   Survol d'un projet Android Studio Kotlin
+COURS        Introduction à JetPack Compose
+             Les bonnes pratiques
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ APPROCHE IMPÉRATIVE ET DÉCLARATIVE
+
+ En mobile 1, vous avez créé des interfaces à l'aide de ressources xml, en utilisant une approche par
+    programmation impérative.
+
+     Il fallait alors être très précis dans le fichier xml pour bien positionner les éléments.
+     Les interactions de l'utilisateur devaient être gérées dans le code en java et on pouvait mettre à jour les éléments
+
+         d'interface par la suite.
+
+           On décrit donc comment modifier l'interface étape par étape lorsque l'état de l'application change.
+
+     Nous pouvions ensuite créer des fragments pour réutiliser des éléments de l'interface.
+
+ Cette approche peut être utilisée autant pour un projet Java qu'un projet Kotlin dans Android Studio.
+
+ Pour ce cours, nous allons plutôt adopter une approche par programmation déclarative.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ APPROCHE IMPÉRATIVE ET DÉCLARATIVE
+
+ Le concept de la programmation déclarative est que le programmeur doit plutôt décrire ce que l'interface
+    doit être pour un état donné.
+
+     On se concentre alors sur le quoi plutôt que le comment.
+     Le code d'interface est écrit directement en Kotlin. Il n'y a plus de xml.
+
+ Le système d'occupera ensuite de régénérer visuellement l'interface quand l'état sera modifié.
+
+ C'est cette approche que préconise Jetpack Compose et que nous utiliserons cette session pour construire nos
+    interfaces graphiques.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ APPROCHE IMPÉRATIVE ET DÉCLARATIVE
+
+ Exemple de programmation impérative.              MainActivity.kt
+
+      activity_main.xml                            class MainActivity : AppCompatActivity() {
+                                                      private var count = 0
+      <LinearLayout
+          android:layout_width="match_parent"         override fun onCreate(savedInstanceState: Bundle?) {
+          android:layout_height="wrap_content"           super.onCreate(savedInstanceState)
+          android:orientation="vertical">                setContentView(R.layout.activity_main)
+
+          <TextView                                      val counterText = findViewById<TextView>(R.id.counterText)
+             android:id="@+id/counterText"               val button = findViewById<Button>(R.id.incrementButton)
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"        // Manipulation explicite : on écoute le clic et on modifie la vue manuellement
+             android:text="Compteur : 0" />              button.setOnClickListener {
+
+          <Button                                           count++
+             android:id="@+id/incrementButton"              counterText.text = "Compteur : $count"
+             android:layout_width="wrap_content"         }
+             android:layout_height="wrap_content"     }
+             android:text="Incrémenter" />         }
+
+      </LinearLayout>
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ APPROCHE IMPÉRATIVE ET DÉCLARATIVE
+
+ Exemple de programmation déclarative.                                            MainActivity.kt
+
+      ui/screens/CounterScreen.kt                                                 package com.example.monapplication
+
+      package com.example.monapplication.ui.components // Indique le bon package  import android.os.Bundle
+                                                                                  import androidx.activity.ComponentActivity
+      import androidx.compose.foundation.layout.Column                            import androidx.activity.compose.setContent
+      import androidx.compose.material3.Button                                    // 1. Import de votre composable situé dans le sous-package ui.components
+      import androidx.compose.material3.Text                                      import com.example.monapplication.ui.components.CounterScreen
+      import androidx.compose.runtime.*
+                                                                                  class MainActivity : ComponentActivity() {
+      @Composable                                                                    override fun onCreate(savedInstanceState: Bundle?) {
+      fun CounterScreen() {                                                             super.onCreate(savedInstanceState)
+
+          var count by remember { mutableStateOf(0) }                                   setContent {
+                                                                                           // 2. Appel du composable importé
+          Column {                                                                         CounterScreen()
+             Text(text = "Compteur : $count")
+                                                                                        }
+             Button(onClick = { count++ }) {                                         }
+                Text("Incrémenter")                                               }
+
+             }
+          }
+      }
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ ET LES FRAGMENTS?
+
+ S'il n'y a plus de xml, on peut alors se demander ce que l'on va faire des fragments.
+
+ Les fragments existent toujours, mais Google les présente comme une technologie de l'ancienne approche
+    (impérative) qu'il faudrait éliminer à terme.
+
+ Comme les composantes de l'interface peuvent être construites de façon à être réutilisées, il n'y a pas de raison
+    de conserver les fragments.
+
+     Attention : Pour être réutilisable il faudra s'assurer de respecter de bonnes pratiques.
+     Nous y reviendrons à la fin de ce cours.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ STRUCTURE D'UNE APPLICATION COMPOSE
+
+ La structure d'une application utilisant Jetpack compose est relativement simple :
+
+      Les Activity seront regroupées dans un package.
+
+            Exemple : cstjean.mobile2.monprojet
+
+      Les composantes (éléments de l'interface) seront placées dans un autre package spécifiquement conçu pour celles-ci.
+
+            Exemple : cstjean.mobile2.monprojet.ui.components
+
+      Les écrans complets seront placés également dans un package dédié.
+
+            Exemple : cstjean.mobile2.monprojet.ui.screens
+
+      Éventuellement il y aura aussi des packages pour les data class et les viewmodel.
+
+      Le point d'entrée demeure les Activity, via la méthode setContent.
+
+            Tout ce qui se trouve dans cette méthode est constitué de fonctions composables.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ @COMPOSABLE
+
+ Une fonction dite composable décrit une portion de l'interface.
+
+     Celle-ci devra être précédée de l'annotation @Composable.
+     Ce type de fonction ne pourra être appelée que depuis un contexte de composition.
+     Cette portion d'interface pourra être recomposée automatiquement lorsque ses données changent.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ COMPOSABLE DE BASE
+
+ Il existe plusieurs éléments composables. Pour cette séance, concentrons-nous sur les éléments de base.
+
+Composable                       Rôle                           Exemple
+Text("...")
+Button(onClick = {...}) {        Afficher du texte              Text("Détails")
+
+      Text("...")                Bouton cliquable, le           Button(
+}                                contenu (souvent un                    onClick = onClick
+                                 texte) est passé en
+Image(painter = ...,             lambda.                         ){
+      contentDescription = ...)                                           Text("Détails")
+                                 Affiche une image. La
+Icon(imageVector = ...,          description est ajoutée         }
+      contentDescription = ...)  pour l'accessibilité.
+                                                                Image(
+                                 Affiche une icône, teintée             painter = painterResource(id =
+                                 automatiquement selon le               R.drawable.ic_local_movies_24),
+                                 thème. La description est              contentDescription = "Affiche du film",
+                                 ajoutée pour l'accessibilité.
+                                                                )
+
+                                                                Icon(
+                                                                        imageVector = Icons.Filled.Star,
+                                                                        contentDescription = "Étoile",
+                                                                        tint = Color(0xFFBD8328)
+
+                                                                 )
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ CONTENEURS ­ LAYOUTS DE BASE
+
+ Plutôt que de rendre disponible plusieurs types de layouts (GridLyout,TableLayout, RelativeLayout, etc.), l'approche
+    à préconiser est plutôt d'imbriquer plusieurs éléments dans différents types de conteneurs.
+
+ Les trois conteneurs de disposition fondamentaux sont les suivants :
+
+Conteneur  Organisation des éléments                                   Cas d'usage principal
+Column     Alignement vertical
+           · De haut en bas                                            · Listes simples.
+Row                                                                    · Formulaires.
+           Alignement horizontal                                       · Empilement de textes.
+Box        · De gauche à droite
+                                                                       · Barres d'outils.
+           Superposition en profondeur                                 · Icône + texte ôte à côte.
+           · Axe des Z, les uns sur les autres                         · Badges.
+
+                                                                       · Badge sur une icône.
+                                                                       · Texte sur une image.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ CONTENEURS ­ LAYOUTS DE BASE
+
+Column {
+             Text(titre, fontWeight = FontWeight.Bold)
+
+             Text("Année : ${annee}")
+             Row {
+
+                Icon(
+                   imageVector = Icons.Filled.Star,
+                   contentDescription = "Évaluation (étoile)",
+                   tint = Color(0xFFBD8328),
+                   modifier = Modifier.size(15.dp)
+                       .align(Alignment.CenterVertically)
+
+                )
+                Text("${note}",
+
+                   modifier = Modifier.padding(start = 4.dp))
+             }
+
+             BoutonDetails(
+                onClick = {
+                   println("Film : ${titre}")
+                }
+
+             )
+         }
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ CONTENEURS ­ CARD
+
+ L'élément composable Card est un conteneur avec élévation (ombre) et coins arrondis (par défaut).
+
+     Il sert généralement à regrouper visuellement un bloc de contenu (ex. : Une fiche de produit).
+
+ Les éléments des layouts de base (Column, Row, etc.) sont souvent utilisés pour structurer l'affichage à l'intérieur
+    d'une Card.
+
+ On peut modifier différentes propriétés de l'objet lors de son initialisation :
+
+     elevation = CardDefaults.cardElevation(defaultElevation = 15.dp)
+     shape = CutCornerShape(15.dp)
+     colors = CardDefaults.cardColors(containerColor = Color.LightGray)
+     Etc.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ CONTENEURS ­ CARD
+
+@Composable
+fun ProductCard(film: Film) {
+
+   Card(
+      modifier = Modifier.fillMaxWidth(),
+      elevation = CardDefaults.cardElevation(defaultElevation = 15.dp),
+      shape = CutCornerShape(15.dp),
+      colors = CardDefaults.cardColors(
+         containerColor = Color.LightGray
+      )
+
+   ){
+      Row(
+      ){
+
+           // Affiche du film
+
+         Column {
+
+               // Informations descriptives du film (titre, année, évaluation)
+               // Bouton pour accéder aux détails du film
+
+         }
+      }
+   }
+}
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ CONTENEURS ­ LAZYCOLUMN
+
+ Le conteneur LazyColumn permet de ne charger que les éléments qui apparaissent à l'écran.
+
+     Cela permet donc de charger tous les éléments en mémoire lorsque la liste est très longue.
+
+ Cela vous rappelle peut-être le principe du RecylerView que nous avons vu l'an dernier.
+
+ La différence est que LazyColumn n'impose pas une structure rigide où l'on doit créer un Adapter et un XML de
+    l'interface à répliquer.
+
+ Son implémentation est beaucoup plus simple puisqu'il ne suffit que de lui fournir la liste de données et l'élément
+    composable à afficher pour chaque case à l'écran.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ CONTENEURS ­ LAZYCOLUMN
+
+@Composable
+fun ListeFilms(films: List<Film>) {
+
+   LazyColumn(
+      contentPadding = PaddingValues(top = 45.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.padding(16.dp)
+
+   ){
+      items(films) { film ->
+          FilmCard(film)
+      }
+
+   }
+}
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ MODIFIER
+
+ Un Modifier est un singleton qui permet de créer des décorateurs pour des composant UI (Composable) sans
+    en modifier l'implémentation.
+
+ Il permet principalement de définir les quatre éléments suivants :
+
+    1. Les contraintes de dimensionnement et d'espacement
+
+           Largeur, hauteur, marges internes (padding), etc.
+
+    2. Les propriétés de rendu visuel et de découpe
+
+           Arrière-plan, bordures, élévation, transparence, clipping, etc.
+
+    3. Les règles d'alignement et de positionnement
+
+           Alignement vertical / horizontal, décalage, etc.
+
+    4. Les gestionnaires d'événements et d'accessibilité
+
+           Interactions : zone cliquable, zone permettant le défilement, etc.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ MODIFIER
+
+ Voici les modificateurs les plus couramment utilisés :
+
+Catégorie     Modificateurs clés                         Fonctionnement
+
+Dimensions    .fillMaxWidth()                            Définit la taille du composant. Prendre toute
+              .size(50.dp)                               la largeur ou une taille fixe.
+              .height(100.dp)
+
+Espaces       .padding(16.dp)                            Ajoute de l'espace autour ou à l'intérieur du
+                                                         composant.
+
+Style visuel  .background(Color.Blue)                    Modifie le fond, découpe les formes, ajoute
+              .clip(CircleShape)                         des bordures.
+              .border(...)
+
+Interactions  .clickable { ... }                         Rend l'élément réactif aux gestes de
+              .scrollable(...)                           l'utilisateur.
+
+Alignement    .align(Alignment.CenterHorizontally) Déplace le composant au sein de son
+                                                                              conteneur parent.
+
+ Liste complète des modificateurs : https://developer.android.com/develop/ui/compose/modifiers-list?hl=fr
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ MODIFIER
+
+ Il est important de savoir également que les modificateurs peuvent être enchaînés et que la séquence
+    d'enchainement aura un impact sur le résultat.
+
+Text(                                              Text(
+      text = "Cliquez ici",                              text = "Cliquez ici",
+      modifier = Modifier                                modifier = Modifier
+             .padding(16.dp)                                    .clickable { }
+             .clickable { }                                     .padding(16.dp)
+
+)                                                  )
+
+                    On ajoute de l'espace autour           On ajoute de l'espace après
+                    avant de rendre la zone                avoir rendu le texte cliquable.
+                    cliquable. Résultat :Toute la          Résultat : Seul le texte est
+                    zone est cliquable                     cliquable.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ @PREVIEW
+
+ Une fonction précédée de l'annotation @Preview permettra d'afficher un rendu visuel d'un objet composable
+    directement dans l'éditeur, sans avoir besoin de lancer l'émulateur.
+
+ Cette façon de procéder comporte plusieurs avantages :
+
+     Réduit considérablement les délais d'attente pour valider l'interface après avoir effectué des modifications.
+     Permet de visualiser de petites portions de l'interface (des composable réutilisables).
+     Permet de valider différents scénarios :
+
+           Affichage spécifique en fonction d'un état particulier.
+           Comportement sous différentes contraintes (mode sombre, langues, tailles d'écran, etc.)
+
+ Il est possible d'ajouter plusieurs preview dans une même classe.
+INTRODUCTION JETPACK COMPOSE
+JETPACK COMPOSE ­ @PREVIEW
+
+@Preview(showBackground = true, name = "Fiche d'un film")
+@Composable
+fun FilmCardPreview() {
+
+      GestionFilmsTheme {
+             FilmCard(FakeFilmData.fullList[0])
+
+      }
+}
+
+@Preview(showBackground = true,
+      showSystemUi = true,
+      name = "Liste avec deux films")
+
+@Preview(name = "Liste avec fond sombre",
+      uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+      showBackground = true)
+
+@Composable
+fun FilmsListPreviewBasic() {
+
+      GestionFilmsTheme {
+             FilmsList(FakeFilmData.basicList)
+
+      }
+}
+CONTENU DU   Survol d'un projet Android Studio Kotlin
+COURS        Introduction à JetPack Compose
+             Les bonnes pratiques
+INTRODUCTION JETPACK COMPOSE
+LES BONNES PRATIQUES
+
+ J'ai mentionné précédemment qu'un des objectifs d'utiliser Jetpack Compose était qu'il offrait les outils pour
+    favoriser la réutilisabilité. Il y a plusieurs bonnes pratiques à respecter pour arriver à cet objectif.
+
+1. Éviter de mettre toute l'interface dans un énorme composable
+2. Passer les données en paramètre aux composables
+
+3. Passer les actions sous forme de fonctions
+INTRODUCTION JETPACK COMPOSE
+LES BONNES PRATIQUES
+
+4. Utiliser des Modifier comme paramètres
+
+     Cela permet d'utiliser le même composable avec des
+         présentations différentes
+
+5. Autant que possible, utiliser les thèmes pour les couleurs et styles.
+6. Séparer les composables génériques des écrans.
+
+     Composables génériques (ui/components) : Éléments réutilisables dans plusieurs écrans.
+     Écrans (ui/screens) : Interfaces qui utilisent des composants génériques.
+
+7. Faire des Preview pour chaque composant.
+INTRODUCTION JETPACK COMPOSE
+LES BONNES PRATIQUES
+
+ Il y en aura d'autres à ajouter quand nous serons rendus plus loin.
+

@@ -1,0 +1,352 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #10 ­ NOTIFICATIONS ET
+AUTHENTIFICATION
+
+PAR : SÉBASTIEN HUOT
+NOTIFICATIONS ET AUTHENTIFICATION
+INTRODUCTION
+
+ Nous avons vu à la fin du dernier cours comment exécuter une tâche en arrière-plan.
+
+ Comment fait-on maintenant pour aviser l'utilisateur que la tâche est terminée.
+
+ Dans la démo et l'exercice, ce n'était pas vraiment une nécessité puisque le fait d'avoir des données à jour est
+    suffisant. Il peut arriver cependant que cela soit nécessaire.
+CONTENU DU   Notifications locales
+COURS        Authentification
+             Notifications push
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES
+
+ À quoi servent les notifications ?
+
+     À communiquer en dehors de l'application.
+     Informer d'un événement : fin de tâche, message, rappel, etc.
+
+ Une notification, c'est la seule façon pour une application de parler à l'utilisateur quand elle n'est pas à l'écran.
+
+ Il ne faut pas en abuser!
+
+     S'il y en a trop, l'utilisateur les désactive, ou désinstalle l'application.
+
+ Documentation : https://developer.android.com/reference/android/app/Notification
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ ANATOMIE D'UNE NOTIFICATION
+
+ Une notification est composée des éléments suivants :
+
+     Information de base :
+
+           Icône
+           Nom de l'application
+           Titre
+           Texte
+           Heure
+
+     Zone cliquable
+     Boutons d'action (jusqu'à 3)
+     Appartient à un canal
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ CANAUX DE NOTIFICATION
+
+ Rappel : Depuis Android 8 : toute notification doit être rattachée à un canal.
+
+ Un canal peut être considéré comme un type de notification :
+
+     Synchronisation
+     Nouveaux films
+     Etc.
+
+ L'utilisateur contrôle chaque canal : son, vibration, importance, activation.
+
+ Une fois créé, l'application ne peut plus modifier son importance.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ CANAUX DE NOTIFICATION
+
+ Le constructeur de NotificationChannel reçoit :
+
+     Un identifiant unique
+     Un nom lisible par l'utilisateur
+     Un niveau d'importance
+
+ Créer un canal qui existe déjà n'aura aucune
+    conséquence.
+
+     Ce n'est donc pas problématique d'appeler la fonction
+         de création au lancement du service.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ NIVEAUX D'IMPORTANCE
+
+ Le niveau d'importance doit être choisi judicieusement selon le niveau d'attention requis par l'utilisateur.
+
+     Exemple : Une synchronisation terminée n'est pas urgente : DEFAULT ou même LOW.
+
+Importance          Comportement
+                    Son + s'affiche en haut de l'écran (heads-up) par-dessus
+IMPORTANCE_HIGH     l'écran actif
+                    Son, apparaît dans la barre d'état en haut à gauche
+IMPORTANCE_DEFAULT  Silencieux, apparaît dans la barre d'état en haut à gauche
+IMPORTANCE_LOW      Silencieux, discret
+IMPORTANCE_MIN
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ PERMISSION
+
+ Rappel : Depuis Android 13, une permission de type « dangereuse » est requise pour afficher une notification.
+
+     Si vous oubliez la permission, le système na va pas causer d'erreur, mais la notification ne s'affichera pas.
+
+ Pour savoir si un utilisateur a autorisé ou désactivé les notifications pour votre application :
+
+ Pour vérifier sur un canal spécifique :
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ CONSTRUIRE UNE NOTIFICATION
+
+ NotificationCompat : Rétrocompatibilité.
+ setAutoCancel(true) : Disparaît quand on touche.
+
+ On précise le canal à la création du builder.
+
+ Trois éléments obligatoires :
+
+     Une icône.
+
+           Monochrome avec fond transparent. Sinon apparaît comme un carré blanc.
+
+     Un titre
+     Un texte
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ AFFICHER, METTRE À JOUR ET RETIRER
+
+ ID_SYNC : Un identifiant numérique qui permettra d'identifier une notification spécifique.
+
+     Il sera alors possible de la mettre à jour si le même id est spécifié.
+     Si plusieurs identifiants sont utilisés, il y aura plusieurs notifications différentes.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ LES STYLES DE NOTIFICATION
+
+ Plusieurs styles peuvent être utilisés :
+
+     BigTextStyle : Long texte déployable.
+     BigPictureStyle : Image.
+
+           Exemple :Affiche d'un film.
+
+     InboxStyle : Liste de lignes.
+
+           Exemple :Trois nouveaux films.
+
+     Etc.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ COMPORTEMENT AU TOUCHER
+
+ Il est fréquent d'ouvrir une app lorsqu'on clique sur
+    une notification. Pour reproduire ce comportement, il
+    faudra utiliser un PendingIntent.
+
+ Les flags utilisés dans la construction de l'intent évitent
+    de créer des doublons dans la navigation et
+    permettent de gérer efficacement le bouton retour
+    en vidant la pile d'écrans.
+
+ Les flags utilisés dans le PendingIntent permettent
+    d'empêcher de modifier l'intent après sa création (à
+    des fins de sécurité) et indique de mettre à jour les
+    données (extras) si un intent existe déjà avec le même
+    identifiant.
+  NOTIFICATIONS ET AUTHENTIFICATION
+  NOTIFICATIONS LOCALES ­ ACTIONS
+
+ Une action est l'équivalent d'un bouton sous la notification.
+
+ Pour des actions qui s'exécutent sans écran, on doit passer par la méthode getBroadcast.
+
+     Il faudra alors créer un BroadcastReceiver pour intercepter l'appel et lancer la tâche.
+     Nous n'irons pas jusque là pour ce cours, mais un exemple est présenté dans la prochaine diapo en complément.
+
+ Pour plus de détails : https://developer.android.com/reference/android/content/BroadcastReceiver
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATIONS LOCALES ­ ACTIONS
+  NOTIFICATIONS ET AUTHENTIFICATION
+  NOTIFICATIONS LOCALES ­ DEPUIS UN WORKER
+
+ Comme le contexte est envoyé au constructeur du Worker, il sera facile d'envoyer une notification à partir d'une
+    tâche en arrière-plan.
+CONTENU DU   Notifications locales
+COURS        Authentification
+             Notifications push
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION
+
+ Jusqu'à présent, nous n'avons pas eu besoin de nous authentifier pour effectuer les différentes opérations dans
+    nos projets.
+
+ Dès qu'une donnée appartient à quelqu'un, il faut que le serveur sache à qui il parle.
+
+ Avant d'expliquer le processus d'authentification, il est important de distinguer deux concepts importants :
+
+     Authentification : Qui es-tu?
+     Autorisation : Qu'as-tu le droit de faire?
+
+ Comme nous n'avons pas de serveur pour notre projet de films, nous utiliserons l'api de DummyJson pour tester
+    le processus d'authentification.
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ FONCTIONNEMENT
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ COMPOSITION D'UN JETON
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ IMPLÉMENTATION ­ SESSIONMANAGER
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ IMPLÉMENTATION ­ DTO
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ IMPLÉMENTATION - AUTHREPOSITORY
+
+ Nous pourrons par la suite ajouter une classe
+    implémentant l'interface pour effectuer la
+    connexion et lier le tout avec notre
+    SessionManager.
+
+ Dans l'exemple, des classes d'exception ont
+    été créées pour gérer les erreurs suivantes :
+
+     401 ­ Unauthorized : Utilisateur non
+         identifié ou jeton invalide.
+
+     Réseau non disponible : Utilisateur
+         incapable d'accéder à l'API.
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ IMPLÉMENTATION ­ FOURNIR LE JETON
+
+ Une fois l'authentification réussie, il faudra
+    continuer d'envoyer le jeton à chaque nouvelle
+    requête.
+
+ Pour éviter d'avoir à intégrer l'ajout du jeton dans
+    toutes les requêtes de l'API, nous pouvons utiliser
+    un Interceptor qui se glissera entre notre code et le
+    réseau pour ajouter le jeton à toutes les requêtes.
+
+ Le mot « Bearer » est la convention : « porteur de
+    ce jeton ».
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ IMPLÉMENTATION ­ INJECTION
+
+ Il nous restera à créer le service Retrofit et à
+    injecter notre Interceptor grâce au client
+    OkHttp.
+
+ OkHttpClient est une bibliothèque de client
+    HTTP open-source très populaire, développée
+    par Square.
+
+     La gestion des intercepteurs est sa fonctionnalité
+         la plus intéressante.
+
+     Retrofit s'appuie déjà sur ce client pour son
+         fonctionnement.
+NOTIFICATIONS ET AUTHENTIFICATION
+AUTHENTIFICATION ­ IMPLÉMENTATION ­ REDIRECTION
+
+ Il nous sera finalement possible de détecter
+    une déconnexion et d'effectuer une redirection
+    automatique vers le composable de connexion
+    en ajoutant une validation dans notre module
+    de navigation.
+
+ Il faudra intégrer ce bloc juste avant la fonction
+    NavHost.
+
+ Il faudra aussi définir le composable de
+    connexion comme étant la route par défaut.
+CONTENU DU   Notifications locales
+COURS        Authentification
+             Notifications push
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATION PUSH
+
+ Il peut arriver qu'une notification soit lancée à partir d'un serveur distant plutôt que localement par l'application. Il s'agit
+    alors d'une notification push.
+
+      Ce type de notification peut être reçue même quand l'application est fermée.
+
+ Quelques exemples :
+
+      Du nouveau contenu est ajouté.
+
+            Netflix
+
+      Notification sociale.
+
+            Sophie a commenté votre publication.
+
+      Rappel contextuel.
+
+            Amazon : Un dernier coup d'oeil?
+
+      Suivi de statut.
+
+            Le livreur est à 5 minutes de chez vous.
+
+      Promotion / Marketing.
+
+            Profitez de 50% d'escompte pendant la vente du vendredi fou.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATION PUSH ­ FIREBASE
+
+ Pour envoyer une notification push, il faudra procéder via un compte Firebase.
+
+ Firebase est une plateforme Backend-as-a-Service (BaaS) qui fournit une infrastructure complète pour développer
+    des applications mobiles et web sans gérer de serveurs.
+
+     Service d'authentification (Oauth, Courriel, Google, Apple).
+     Base de données NoSql
+     Cloud Messaging (FCM)
+
+ Deux types de services sont offerts :
+
+     Spark :Version gratuite avec quotas.
+     Blaze :Version payante, à partir du moment où on dépasse les quotas de la version gratuite.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATION PUSH ­ FIREBASE ­ FONCTIONNEMENT
+
+ Le service de cloud messaging (FCM) permet l'envoi de notification push.
+
+ Il faudra tout d'abord créer un compte Firebase et ajouter son application.
+
+1. Le client (téléphone) pourra ensuite s'enregistrer en demandant la permission.
+
+     Il recevra ensuite un jeton FCM unique.
+
+2. Une notification peut ensuite être envoyée de votre serveur (ou à partir de la console Firebase) vers FCM avec
+    le jeton du destinataire.
+
+3. FCM achemine le message via APNs (iOS) ou Google (Android) pour l'afficher sur l'écran verrouillé.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATION PUSH ­ FIREBASE ­ IMPLÉMENTATION
+
+ L'implémentation est relativement simple puisqu'il suffit de suivre les étapes indiquées sur le site de
+    Firebase et d'intégrer une classe qui dérive de FirebaseMessagingService.
+
+ Cette classe devra inclure une méthode onMessageReceived permettant de recevoir les requêtes envoyées.
+
+     Une fois le message reçu, il suffira de créer une notification comme nous le faisions précédemment.
+
+ Il faudra aussi initialement déclare le service dans le Manifest.
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATION PUSH ­ FIREBASE ­ IMPLÉMENTATION
+NOTIFICATIONS ET AUTHENTIFICATION
+NOTIFICATION PUSH ­ FIREBASE ­ DÉTAILS IMPORTANTS
+
+ Si la permission de notification n'a jamais été accordé par l'utilisateur, la notification push n'aura pas lieu.
+
+     Il peut donc être utile dans ce cas spécifique de demander l'autorisation au démarrage de l'app.
+
+ Un jeton FCM identifie un appareil et non un utilisateur.
+
+     Lorsqu'on communique avec notre serveur avec le jeton d'authentification, il devient important d'envoyer le jeton FCM afin
+         de pouvoir lier les deux et faciliter l'envoi de message à des utilisateurs spécifiques.
+
+ Comme il s'agit tout de même d'une notification typique, il ne faut pas oublier de créer un canal au préalable.
+

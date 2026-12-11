@@ -1,0 +1,352 @@
+Programme :          PLAN DE COURS
+Département :
+                     Techniques de l'informatique (420.B0)
+                     Département d'informatique
+
+Titre du cours :     DÉVELOPPEMENT MOBILE AVANCÉ
+Code du cours :
+                     420-5C4-ST
+
+Pondération :        1-3-3
+Unités :             2,33
+Session :            Automne 2026
+
+Préalable absolu :   Méthodologie de la programmation (420-4A6-ST)
+                     Développement mobile (420-3C4-ST)
+Préalable relatif :  Aucun
+Corequis :           Aucun
+
+Enseignant.e :       Sébastien Huot
+Bureau :             H-114
+Coordonnées :        Me contacter sur Teams.
+                     Courriel : sebastien.huot@cstjean.qc.ca
+Disponibilités :     Téléphone : (450) 347-5301 # 2377
+                     Voir le portail, l'horaire affiché sur la porte du bureau du
+                     professeur ou sur Microsoft Teams.
+
+                     1
+1. DESCRIPTION DU COURS
+
+Le cours « Développement mobile avancé » (420-5C4-ST) permet aux étudiantes et étudiants du programme
+Techniques de l'informatique d'acquérir les connaissances et de développer les habiletés et les attitudes relatives
+à la programmation d'applications informatiques complexes pour appareils mobiles.
+Les cours suivants permettent de compléter le développement de la compétence « Effectuer le développement
+d'applications natives avec base de données » (00SS)
+
+     · Session 3 - 420-3C4-ST ­ Développement mobile
+     · Session 5 - 420-5A6-ST ­ Développement multiplateforme
+     · Session 5 - 420-5C4-ST ­ Développement mobile avancé
+Ce cours est le dernier de la séquence qui couvre l'essentiel de l'axe de formation sur la programmation pour
+appareils mobiles conjointement au cours 420-5A6-ST.
+
+                                                                        2
+2. OBJECTIFS DU COURS
+
+Au terme de ce cours, l'étudiant.e aura développé les savoir-faire et les savoir-être ci-dessous et atteint les
+objectifs d'apprentissage suivants :
+
+OBJECTIFS D'APPRENTISSAGE                SAVOIR-FAIRE                         SAVOIR-ÊTRE
+
+· Utiliser un langage et des             · Analyser l'information             · Autonomie
+   bibliothèques qui lui permettront de  · Intégrer des concepts              · Capacité d'adaptation
+   profiter des possibilités avancées    · Traiter l'information              · Rigueur intellectuelle
+   des appareils mobiles.                · Utiliser des outils informatiques  · Souci du détail
+                                         · Appliquer de bonnes méthodes de    · Souci de la précision
+· Utiliser efficacement les outils de
+                                            travail
+développement  d'applications            · Produire de la documentation
+
+mobiles.                                    technique
+                                         · Configurer l'environnement de
+· Participer à la mise en production
+   et à la maintenance d'une                travail
+   application mobile.                   · Configurer l'environnement de
+
+                                            développement
+
+                                         · Produire une solution à un
+                                            problème
+
+                                         · Comprendre une mise en
+                                            situation
+
+                                         · Participer à la mise en service
+                                         · Faciliter la maintenance
+
+3. LIENS DU COURS AVEC LES ENGAGEMENTS ÉDUCATIFS1
+
+Les engagements éducatifs sont des objectifs de développement liés aux visées de la formation collégiale
+contribuant à la formation des étudiantes et étudiants. Ils font partie intégrante des fondements du plan stratégique
+du Cégep. Ces engagements doivent se retrouver sur le parcours de chacune et chacun au Cégep, tant en classe
+que dans les activités hors classe.
+
+Les quatre engagements éducatifs sont :
+
+      · Cultiver la curiosité et le goût d'apprendre;
+      · Se découvrir, découvrir le monde, s'ouvrir à l'autre;
+      · Éduquer à l'éco responsabilité;
+      · Favoriser un contexte d'apprentissage interdisciplinaire.
+
+Ce cours s'inscrit particulièrement dans les engagements éducatifs suivants :
+
+      · Cultiver la curiosité et le goût d'apprendre : à travers des activités pratiques, des projets et des mises
+          en situation réelles, ce cours stimule l'initiative, la créativité et l'envie de développer de nouvelles
+          compétences.
+
+      · Se découvrir, découvrir le monde, s'ouvrir à l'autre : les travaux d'équipe favorisent la collaboration,
+          la communication et la compréhension de différentes perspectives, permettant aux étudiantes et étudiants
+          de mieux se connaître tout en développant leur ouverture aux autres.
+
+1 CÉGEP SAINT-JEAN-SUR-RICHELIEU. Plan stratégique 2019-2024, Cégep Saint-Jean-sur-Richelieu, 18 juin
+2019, page 20
+
+                                                                        3
+4. PLANIFICATION DU COURS
+
+SEMAINE    OBJECTIFS D'APPRENTISSAGE                   CONTENUS                                          ACTIVITÉS D'APPRENTISSAGE           ÉVALUATIONS
+
+                                                                                                                       EN CLASSE            · Correction
+                                                                                                                                               interactive :
+1er bloc : Maîtriser les outils et les fondements modernes du développement Android                                                            Exercice #1
+
+Semaine 1  · Configurer l'environnement de             · Introduction au cours et transition Java        · Présentation magistrale appuyée  · Correction
+              développement                               vers Kotlin                                       par des exemples                   interactive :
+                                                                                                                                               Exercice #2
+           · Utiliser un langage et des bibliothèques                                                    · Distribution de l'exercice #1
+              qui lui permettront de profiter des                                                                                           · Correction
+              possibilités avancées des appareils                                                        · Présentation magistrale appuyée     interactive :
+              mobiles.                                                                                      par des exemples                   TP #1
+
+           · Analyser une application existante                                                          · Commandes ADB
+                                                                                                         · Distribution de l'exercice #2
+Semaine 2  · Configurer l'environnement de             · Android Studio et introduction à
+              développement                               Jetpack Compose                                · Présentation magistrale appuyée
+                                                                                                            par des exemples
+           · Utiliser efficacement les outils de
+              développement d'applications mobiles                                                       · Distribution du TP #1
+
+           · Utiliser un langage et des bibliothèques                                                    · Présentation magistrale appuyée
+              qui lui permettront de profiter des                                                           par des exemples
+              possibilités avancées des appareils
+              mobiles                                                                                    · Présentation magistrale appuyée
+                                                                                                            par des exemples
+Semaine 3  · Analyser l'information                    · Cycle de vie et programmation
+                                                          asynchrone                                     · Présentation magistrale appuyée
+           · Utiliser un langage et des bibliothèques                                                       par des exemples
+              qui lui permettront de profiter des
+              possibilités avancées des appareils                                                        · Construction d'une base de
+              mobiles                                                                                       données locale
+
+Semaine 4  · Analyser l'information                    · Jetpack Compose avancé et gestion               · Distribution de l'exercice #3
+           · Utiliser efficacement les outils de          de l'état
+
+              développement d'applications mobiles
+
+Semaine 5  · Utiliser efficacement les outils de       · Navigation et interface avancée avec
+              développement d'applications mobiles        Compose
+
+2ème bloc : Développer une application mobile connectée et persistante
+
+Semaine 6  · Traiter l'information                     · Persistance locale ­ SQLite et Room
+
+           · Utiliser un langage et des bibliothèques
+              qui lui permettront de profiter des
+              possibilités avancées des appareils
+              mobiles
+
+           · Utiliser efficacement les outils de
+              développement d'applications mobiles
+
+Note : Le calendrier est sujet à changement
+Correction interactive : Correction en classe individuelle ou en équipe. Présence obligatoire.
+
+                                                                                                      4
+Semaine 7   · Analyser l'information                   · Communication réseau et API                   · Présentation magistrale appuyée  · Correction
+            · Traiter l'information                                                                       par des exemples                   interactive :
+            · Utiliser efficacement les outils de                                                                                            Exercice #3
+                                                                                                       · Utilisation d'une API
+               développement d'applications mobiles                                                    · Distribution du TP #2            · Correction
+                                                                                                       · Présentation magistrale appuyée     interactive :
+Semaine 8   · Comprendre une mise en situation         · Permissions et authentification                                                     TP #2
+                                                                                                          par des exemples
+            · Utiliser efficacement les outils de                                                                                         · Correction
+               développement d'applications mobiles                                                    · Présentation magistrale appuyée     interactive :
+                                                                                                          par des exemples                   Exercice #4
+Semaine 9   · Utiliser efficacement les outils de      · Services et tâches en arrière-plan
+               développement d'applications mobiles                                                    · Distribution de l'exercice #4    · Correction
+                                                                                                       · Présentation magistrale appuyée     interactive :
+            · Appliquer de bonnes méthodes de travail                                                                                        Exercice #5
+                                                                                                          par des exemples
+Semaine 10  · Utiliser efficacement les outils de      · Notifications                                                                    · Correction
+               développement d'applications mobiles                                                    · Présentation magistrale appuyée     interactive :
+                                                                                                          par des exemples                   TP #3
+            · Participer à la mise en service
+                                                                                                       · Distribution de l'exercice #5
+3ème bloc : Exploiter les fonctionnalités de l'appareil et intégrer l'application à son environnement  · Présentation magistrale appuyée
+
+Semaine 11  · Traiter l'information                    · Localisation et capteurs                         par des exemples
+                                                                                                       · Distribution du TP #3
+            · Utiliser efficacement les outils de                                                      · Présentation magistrale appuyée
+               développement d'applications mobiles
+                                                                                                          par des exemples
+Semaine 12  · Utiliser efficacement les outils de      · Intents implicites et Deep Links
+               développement d'applications mobiles                                                    · Présentation magistrale appuyée
+                                                                                                          par des exemples
+Semaine 13  · Traiter l'information                    · Internationalisation et qualité
+Semaine 14  · Produire de la documentation technique   · Débogage, performance et distribution
+Semaine 15  · Utiliser efficacement les outils de      · Révision (1h)
+
+               développement d'applications mobiles
+
+            · Participer à la mise en production et à
+               la maintenance d'une application
+               mobile
+
+            · Produire de la documentation technique
+            · Faciliter la maintenance
+            · Analyser l'information
+
+            · Consolider les acquis.
+
+Note : Le calendrier est sujet à changement
+Correction interactive : Correction en classe individuelle ou en équipe. Présence obligatoire.
+
+                                                                                                   5
+5. ÉVALUATION SOMMATIVE DES APPRENTISSAGES
+
+5.1. Sommaire des évaluations sommatives
+
+Activités d'évaluation*                          Durée             Semaine                      Pondération
+                                                                d'affectation
+Exercices                                       Variable                                             20 %
+                                                           Semaine 1
+Travail pratique 1                              Variable   Semaine 2                                 14 %
+Travail pratique 2                              Variable   Semaine 6                                 12 %
+Travail pratique 3                              Variable   Semaine 9                                 14 %
+Épreuve synthèse de cours                      3 périodes  Semaine 11                                40 %
+                                                                                                   100 %
+                                                           Semaine 3
+
+                                                           Semaine 7
+
+                                                           Semaine 12
+
+                                                           Semaine d'examens
+
+                                                                               Total :
+
+* Pour chaque activité d'évaluation en cours de session les critères d'évaluation seront précisés en classe. Voir
+  la section 5.2 ci-dessous pour la description de l'épreuve synthèse de cours et les critères d'évaluation ciblés.
+
+5.2. Épreuve synthèse de cours
+
+Le tableau ci-dessous précise la forme, le contexte de réalisation, la pondération et les critères de performance
+de l'épreuve synthèse de cours. Cette évaluation doit permettre de valider le niveau d'atteinte des principaux
+objectifs d'apprentissage du cours par l'étudiant.e.
+
+DESCRIPTION                                    CRITERES DE PERFORMANCE OU D'EVALUATION          PONDERATION
+
+Volet 1 : Évaluation finale                    · L'analyse juste de la mise en situation et du  40%
+                                                 problème.
+Forme :
+                                               · Le respect des standards de programmation.
+     · Produire sous forme de code une         · L'utilisation judicieuse des structures de
+          solution à un problème ou une mise
+          en situation complexe et liée à la     programmation.
+          nature du programme.
+                                               · Le choix et l'utilisation appropriés des
+     · Produire la documentation et les          bibliothèques.
+          commentaires demandés.
+                                               · La qualité de la documentation et des
+Contexte de réalisation :                        commentaires.
+
+     · À l'aide d'un langage de                · La stabilité et l'exactitude de l'algorithme.
+          programmation et d'un environnement
+          de développement.
+
+     · À l'aide de la documentation fournie
+          par l'enseignante ou l'enseignant.
+
+     · À partir de code existant ou non.
+
+                                                           Total :                              40%
+
+                                               6
+6. RÈGLES PARTICULIÈRES
+
+6.1. Applications2 de la Politique institutionnelle d'évaluation des apprentissages par le département
+      d'informatique.
+      Conformément à la Politique institutionnelle d'évaluation des apprentissages (PIEA), le département
+      d'informatique a précisé les dispositions d'application de certaines règles d'évaluation. Ces règles sont
+      consignées dans le document intitulé Applications départementales de la PIEA. À noter, les documents
+      intitulés « Politique institutionnelle d'évaluation des apprentissages » et « Applications de la Politique
+      institutionnelle d'évaluation des apprentissages » ainsi que tous les règlements du Cégep sont disponibles
+      sur le Portail du Cégep dans la section « Politiques et règlements ».
+
+      a) Note et règles de passage (article 5.3.2)
+          La note de passage est de 60 %. Cependant la note de l'épreuve synthèse de cours doit être au moins
+          50 %, dans le cas contraire, la note finale du cours sera au maximum 55 %.
+          Un travail de programmation dans lequel se trouvent une ou plusieurs erreurs de syntaxe ne peut
+          engendrer une note supérieure à 40 %.
+
+      b) Qualité de la langue (article 5.3.3)
+          Une pénalité de 0,5 % est retranchée pour chaque faute d'orthographe ou de syntaxe à compter de la
+          première faute jusqu'à concurrence d'une pénalité maximale de 10 % de la valeur de l'épreuve.
+
+      c) Présentation des travaux (article 5.3.4)
+          Une pénalité pouvant aller jusqu'à 10 % pourrait être appliquée aux travaux et exercices pour les
+          manquements à la présentation matérielle ou méthodologique des travaux.
+
+      d) Remise des travaux (article 5.3.5)
+          Les modalités suivantes viennent s'ajouter à l'article 5.3.5 de la PIEA :
+          b) Tout retard dans la remise des travaux entraîne une pénalité de 10 % lorsque le travail est remis à
+               l'intérieur du délai de 24 heures.
+          c) Aucun travail ne sera accepté après ce délai et la note zéro (0) sera attribuée.
+          d) De plus, aucun travail en retard ne sera accepté pour les situations suivantes :
+
+                · Si des rétroactions individuelles ou de groupe ont été envoyées
+                · Si la solution ou une partie de la solution a été distribuée ou présentée en classe
+                · Si le travail s'est fait et remis en classe
+
+          L'étudiante ou l'étudiant doit faire des copies de sécurité afin d'éviter tout retard dû à des problèmes de
+          matériel.
+
+      e) Modalité de reprise (article 5.3.7)
+          Aucun droit de reprise n'est accordé sauf pour des situations exceptionnelles.
+
+      f) Plagiat et fraude (article 5.3.8)
+          L'article 5.3.8 Plagiat et fraude de la PIEA s'applique.
+          De plus, pour les cas de plagiat ou de fraude, l'enseignante ou l'enseignant se réserve le droit de faire
+          une évaluation orale lorsqu'il y a doute.
+
+      g) Présence au cours (article 5.4.1)
+          L'article 5.4.1. Enseignement et apprentissage de la PIEA s'applique tel quel.
+
+2 CÉGEP SAINT-JEAN-SUR-RICHELIEU. Applications de la Politique institutionnelle d'évaluation des apprentissages par les
+départements, la Direction de la formation continue et du Collège militaire royal de Saint-Jean, Saint-Jean-sur-Richelieu, Cégep
+Saint-Jean-sur-Richelieu, Ajouter année de référence (mis à jour annuellement) (Pour les étudiant.es - Voir portail du Cégep,
+communauté : Étudiants, onglet : Politiques)
+
+                                                                        7
+6.2. Autres politiques, règlement et mesures d'aide
+Les étudiantes et les étudiants sont invités à consulter les documents suivants sur le site Web du Cégep :
+
+      · Règlement 17
+      · Politique visant à contrer toute forme de violence ou de harcèlement
+      · Politique visant à prévenir et à combattre les violences à caractère sexuel
+      · Étudiants en situation de handicap : référence aux mesures d'aide
+
+7. MÉDIAGRAPHIE
+
+Document(s) obligatoire(s) : Aucun
+Document(s) de référence ou suggérés:
+PHILLIPS, BILL, CHRIS STEWART ET KRISTIN MARSICANO, Android Programming: The Big Nerd Ranch Guide
+(3rd Edition), Big Nerd Ranch Guides, 2017.
+ANNUZI JR., JOSEPH, LAUREN DARCEY ET SHANE CONDER, Advanced Android Application Development (4th
+Edition), Addison-Wesley Professional, 2014.
+Site(s) Internet de référence :
+Android Open Source project (2019). Developer Guides. Repéré à https://developer.android.com/guide
+.
+
+                                                                        8
+

@@ -1,0 +1,229 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #7 ­ MIGRATIONS ET API
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   Migrations
+COURS
+                 Ajout d'une nouvelle entité et d'une clé étrangère
+                 Modification du projet
+
+             API
+
+                 Retrofit
+                 Ajout d'une permission réseau
+                 Sérialisation (DTO)
+                 Définir l'interface Retrofit
+                 Instancier le client Retrofit
+                 Intégration dans le Repository
+MIGRATIONS ET API
+MIGRATIONS
+
+ Au dernier cours, nous avons introduit le concept de migrations avec Room.
+
+ Ce qu'il nous reste à voir, c'est comment il est possible de travailler dans notre projet avec des entités possédant
+    des clés étrangères.
+
+ La première étape sera d'ajouter une configuration pour que les scripts de migration puissent être générés dans
+    un répertoire Schemas.
+
+     Dans build.gradle (App)
+
+     Il sera important de changer le champ exportSchema à true dans la classe @Database et de compiler l'app.
+MIGRATIONS ET API
+MIGRATIONS ­ AJOUT DE LA NOUVELLE ENTITÉ
+
+ La première étape consiste à ajouter la nouvelle entité.
+
+     Il est possible d'ajouter des index pour optimiser les recherches.
+     On peut aussi spécifier une contrainte d'unicité.
+MIGRATIONS ET API
+MIGRATIONS ­ MODIFIER UNE ENTITÉ POUR AJOUTER UNE FK
+
+ Pour ajouter une clé étrangère à une entité, il faut :
+
+     Ajouter la propriété .
+     Préciser les informations de la clé étrangère dans l'en-tête de l'entité.
+MIGRATIONS ET API
+MIGRATIONS ­ CRÉER UNE CLASSE POUR LA RELATION
+
+ Pour faciliter le chargement des deux entités liées, il sera possible de créer une classe de relation.
+
+     Ce type de classe devrait se situer dans un package database.local.relation.
+
+ Dans l'exemple suivant, il sera donc possible d'obtenir un objet FilmEntity avec l'objet RealisateurEntity
+    associé.
+MIGRATIONS ET API
+MIGRATIONS ­ CRÉER UNE CLASSE POUR LA RELATION
+
+ Plusieurs types de relation peuvent être implémentées. Référez-vous à la documentation pour obtenir les détails
+    d'implémentation :
+
+     Relation 1 à 1
+     Relation 1 à N
+     Relation N à N
+MIGRATIONS ET API
+MIGRATIONS ­ CRÉER UN DAO POUR LA NOUVELLE ENTITÉ
+
+ Comme nous avons vu précédemment, nous devons créer un objet DAO par entité.
+MIGRATIONS ET API
+MIGRATIONS ­ AJUSTER LE MODÈLE
+
+ Comme il faut éviter de travailler avec les classes d'entité directement, il faudra ajuster notre modèle :
+
+     Ajouter une classe du modèle si nous avons besoin de travailler avec l'objet.
+     Ajouter les méthodes d'extension nécessaire pour passer des objets du modèle vers les objets entité et vice-versa.
+MIGRATIONS ET API
+MIGRATIONS ­ MODIFIER LE
+REPOSITORY
+
+ Le Repository devra ensuite être ajusté pour
+    inclure de nouvelles fonctionnalités.
+     Ajouter les fonctions à l'interface.
+     Implémenter les méthodes.
+
+ Dans notre contexte :
+     Ajouter un film avec son réalisateur.
+     Obtenir un film et son réalisateur associé.
+
+ Le nouveau DAO devra être fourni au
+    constructeur.
+MIGRATIONS ET API
+MIGRATIONS ­ AJUSTER LA CLASSE
+@DATABASE
+
+ La classe @Database devra être ajustée :
+
+      Pour inclure la nouvelle migration.
+      Pour ajouter la nouvelle entité à l'en-tête.
+      Pour ajouter le nouveau DAO.
+MIGRATIONS ET API
+MIGRATIONS ­ FOURNIR LE NOUVEAU DAO AU REPOSITORY
+
+ Dans notre classe Application lancée au démarrage, il faudra obtenir le nouveau Dao de la classe @Database et le
+    fournir au Repository lors de son instanciation.
+MIGRATIONS ET API
+MIGRATIONS ­ AUTRES MODIFICATIONS
+
+ Maintenant que la base de données est modifiée, il restera à effectuer les différents changements qui s'imposent
+    dans l'application pour utiliser la nouvelle entité.
+
+ Cela implique la création / modification des éléments suivants :
+
+     UiStates
+     ViewModels
+     Composables
+
+ Nous verrons en détail l'implémentation dans la demo.
+CONTENU DU   Migrations
+COURS
+                 Ajout d'une nouvelle entité et d'une clé étrangère
+                 Modification du projet
+
+             API
+
+                 Retrofit
+                 Ajout d'une permission réseau
+                 Sérialisation (DTO)
+                 Définir l'interface Retrofit
+                 Instancier le client Retrofit
+                 Intégration dans le Repository
+MIGRATIONS ET API
+API ­ RETROFIT
+
+ Comme vous n'en êtes pas à votre première utilisation d'une API, nous nous concentrerons sur la mise en place
+    des différents éléments dans un projet Android pour interagir avec un API.
+
+ Retrofit est la bibliothèque standard de référence Android pour la communication réseau.
+
+     Celle-ci est très populaire et utilisée depuis plus d'une dizaine d'années pour le développement Android natif.
+     Elle permet de transformer une interface en client HTTP grâce aux annotations.
+     Sérialisation / Désérialisation automatique des données au format JSON en objet Kotlin.
+     Prise en charge native des coroutines.
+
+ Une autre alternative populaire est Ktor, qui est notamment compatible avec Kotlin Multiplatform, mais dont
+    la courbe d'apprentissage est un peu plus ardue.
+
+     Pour ce cours, nous allons effectuer une utilisation assez simple, donc nous n'irons pas explorer cette librairie.
+MIGRATIONS ET API
+API ­ RETROFIT
+
+ Pour utiliser cette librairie, il faudra l'ajouter dans libs.versions.toml et build.gradle (app).
+MIGRATIONS ET API
+API ­ RETROFIT ­ AJOUT D'UNE PERMISSION RÉSEAU
+
+ Pour utiliser une API dans notre application mobile, il faudra demander une permission d'utilisation d'Internet.
+ Il faudra donc ajouter la ligne suivante dans notre Manifest.
+
+ Comme il s'agit d'une permission de la catégorie « normale », aucune demande ne sera effectuée au lancement de
+    l'application.
+
+     Nous reviendrons plus tard au cours de la session sur les permissions.
+MIGRATIONS ET API
+API ­ RETROFIT ­ SÉRIALISATION (DTO)
+
+ Un DTO (Data Transfer Object) permet de modéliser la structure exacte du JSON renvoyé par l'API.
+
+ Les DTO et les différentes classes associées à la communication avec l'API seront placés dans un package
+    network.
+MIGRATIONS ET API
+API ­ RETROFIT ­ SÉRIALISATION (DTO)
+
+ On pourra également ajouter une méthode d'extension pour effectuer la transition vers l'entité.
+MIGRATIONS ET API
+API ­ RETROFIT ­ DÉFINIR L'INTERFACE RETROFIT
+
+ L'interface permettra de déclarer les routes de l'API REST avec les annotations HTTP.
+
+ L'exemple ici est pour l'API OMDb : https://www.omdbapi.com/
+
+     La clé de l'API pourra être récupérée sur le site en fournissant notre adresse courriel.
+
+           1000 requêtes par jour sont permises avec la version gratuite.
+MIGRATIONS ET API
+API ­ RETROFIT ­ INSTANCIER LE CLIENT RETROFIT
+
+ Il faudra maintenant créer un
+    singleton pour utiliser l'instance de
+    Retrofit.
+
+ Le ConverterFactory permettra
+    d'effectuer la conversion du JSON
+    en objets Kotlin (DTO) et vice-
+    versa.
+MIGRATIONS ET API
+API ­ RETROFIT ­ INTÉGRATION DANS LE REPOSITORY
+
+ Il sera possible finalement d'intégrer de nouvelles fonctions permettant de communiquer avec l'API externe en
+    ajoutant celles-ci au Repository.
+
+ Pour que ce soit fonctionnel, il faudra inclure l'instance du client Retrofit dans le constructeur du Repository.
+
+     Puis il faudra modifier la classe application pour rendre disponible le service et l'injecter au Repository.
+MIGRATIONS ET API
+API ­ RETROFIT ­ INTÉGRATION DANS LE REPOSITORY
+
+ Les méthodes pourront ensuite être ajoutées à
+    l'interface IRepository et aux Repositories
+
+     L'objet Result sert à représenter le succès ou l'échec
+         d'une opération.
+
+     Cela permettra au ViewModel d'obtenir le résultat et
+         de modifier l'UiState en conséquence.
+MIGRATIONS ET API
+API ­ RETROFIT ­ MODIFICATIONS DANS LE RESTE DU PROJET
+
+ Il restera donc à modifier les ViewModel, UiState et
+    Composables pour intégrer les interactions avec l'API
+    dans les différents écrans de notre projet.
+
+ Un exemple d'implémentation dans le ViewModel.
+
+ Attention : La clé api ne devrait jamais être visible
+    directement dans le code comme dans cet exemple.
+
+     Je vous montrerai dans la demo comment isoler celle-ci.
+

@@ -1,0 +1,301 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #12 ­ INTENTS IMPLICITES, DEEPLINKS
+ET SÉCURITÉ
+
+PAR : SÉBASTIEN HUOT
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTRODUCTION
+
+ Depuis le début de la session, nos applications sont de plus en plus complètes (et complexes).
+ Il arrivera régulièrement qu'une app délègue à une autre certaines fonctionnalités.
+
+     Ex : Caméra, lecture de fichiers, itinéraire, etc.
+     Cela nécessitera l'utilisation d'intents implicites.
+
+ De plus, avec les données qui se cumulent, il peut devenir important de sécuriser l'application.
+
+     Différentes méthodes de protection seront abordées aujourd'hui.
+
+ Nous verrons également la notion de Deep Links qui permettra de créer différents liens vers des apps et sites.
+CONTENU DU   Intents implicites
+COURS        Deep Links
+             Sécurité
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ EXPLICITE VS IMPLICITE
+
+ Un intent dit explicite précise une classe à accéder, alors qu'un intent dit implicite précise une action à effectuer,
+    mais laisse Android se charger de la mécanique.
+
+On précise     Intent explicite                      Intent implicite
+Qui choisit ?  La classe à lancer                    L'action voulue et les données
+Usage          Nous                                  Le système (ou l'utilisateur)
+               Ouvrir un écran de notre application  Déléguer à une autre application
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ ANATOMIE D'UN INTENT
+
+ Un intent explicite est généralement composé des éléments suivants :
+
+     Action :
+
+           ACTION_VIEW : Ouvrir une page web, une carte, un fichier, etc.
+           ACTION_SEND : Partage des données avec une autre app (offre une sélection de l'app à l'utilisateur).
+           ACTION_DIAL : Ouvre l'application téléphone préremplie avec un numéro d'appel.
+           ACTION_SENDTO : Envoie un message direct vers un destinataire spécifique (mail, SMS, etc.).
+           ACTION_PICK : Permet de sélectionner un élément précis dans une liste (ex. choisir un contact ou une photo dans la galerie)
+
+     Données : une Uri (https://..., tel:..., mailto:...)
+     MIME Type : text/plain, image/*, application/json
+     Extras : paires clé-valeur (titre, texte, identifiant, etc.)
+
+ L'action dit quoi faire, les données disent sur quoi, le type MIME précise le format, et les extras ajoutent des détails.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ LANCER UN INTENT IMPLICITE
+
+ Le lancement est assez simple, mais il faut toujours prévoir le cas où aucune app ne sait comment le traiter.
+
+     Ex : un appareil sans navigateur, ou une tablette sans téléphone.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ PARTAGER DU CONTENU
+
+ Ce intent permet à l'utilisateur de partager une information avec l'app choisi par l'utilisateur (courriel, messenger,
+    réseaux sociaux, etc.).
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ OUVRIR LES PARAMÈTRES
+
+ Lors du cours portant sur les permissions, nous avions évoqué la possibilité de rediriger l'utilisateur vers les
+    paramètres de l'application lorsque l'utilisateur rejette une permission.
+
+     Il est possible d'effectuer cette redirection à l'aide d'un intent explicite.
+     Pour les paramètres de l'app, on doit spécifier le package principal de l'app en Uri.
+     Pour les paramètres de notifications, il faut plutôt envoyer ce même package en extra.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ UTILISER LA CAMÉRA
+
+ Une des composantes les plus utilisées par
+    les applications sur un appareil mobile est la
+    caméra.
+
+     Cette fonctionnalité est déléguée à
+         l'application par défaut dans la très grande
+         majorité des cas.
+
+     La permission CAMERA devra être déclarée
+         au préalable dans le manifeste.
+
+     De plus, il faudra définir un file provider.
+
+           https://developer.android.com/reference/android
+               x/core/content/FileProvider
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ UTILISER LA CAMÉRA
+
+1. Appel pour lancement de la caméra :                           3. Lancer l'application de la caméra.
+
+2. Obtention des permissions de l'utilisateur                         Un intent implicite est utilisé en arrière-plan.
+
+     Si obtenue, définir l'endroit où l'image sera sauvegardée.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ SÉLECTIONNER UNE PHOTO
+
+ Lorsqu'on souhaite obtenir une image sélectionnée par l'utilisateur, on peut utiliser PickVisualMedia.
+
+     L'uri de la photo sélectionnée sera ensuite obtenue.
+     Comme c'est l'utilisateur qui choisit, aucun FileProvider n'est requis pour cette fonctionnalité.
+     Aucune permission n'est requise également.
+
+ Même comportement pour PickContact :
+
+     C'est l'utilisateur qui choisit.
+     Aucune permission requise.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ LES FICHIERS
+
+ Nous avons vu en exemple l'exportation des films au format JSON.
+
+     Il existe une autre approche où l'utilisateur choisit l'endroit de la sauvegarde.
+
+           Dans ce cas, le file provider n'est pas requis.
+
+     CreateDocument : Choisit où enregistrer.
+     OpenDocument : Laisse l'utilisateur choisir un fichier à lire.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+INTENTS IMPLICITES ­ RECEVOIR DES INTENTS
+
+ Il peut être utile de permettre à notre application de recevoir des intents d'une autre application.
+
+     On pourra le faire à l'aide des balises intent-filter dans le Manifest.
+     Il s'agit ici d'identifier ce que notre système peut faire.
+
+ Dans l'exemple :
+
+     L'action SEND précise qu'une app
+         peut partager des données avec notre
+         app. (Via le Chooser que nous avons vu
+         précédemment)
+
+     La catégorie DEFAULT est nécessaire
+         pour pouvoir ouvrir l'activity à partir
+         d'un intent implicite.
+
+     Le mimeType indique le type de
+         données qui peuvent être reçues
+CONTENU DU   Intents implicites
+COURS        Deep Links
+             Sécurité
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+DEEP LINKS
+
+ Définition : Il s'agit d'une adresse qui ne mène pas simplement à l'application, mais à un écran précis, avec ses
+    paramètres.
+
+ Il existe 3 types de deep links :
+
+Type                                Exemple                      Particularité
+Schéma personnalisé                 demofilms://film/42          Simple, mais non unique.
+Lien web                            https://exemple.com/film/42  Non vérifié : peut ouvrir le navigateur.
+App Link                            https://exemple.com/film/42  Vérifié : ouvre directement l'application.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+DEEP LINKS ­ DÉCLARATION DANS LE MANIFEST
+
+ Pour qu'un deep link puisse être valide vers votre application, il faut déclarer le lien dans le Manifest.
+
+     Action VIEW : Action indiquant qu'on peut afficher du contenu.
+     Categorie BROWSABLE : Obligatoire pour qu'un lien externe puisse déclencher l'app.
+     Scheme : Format / domaine que l'on sait afficher. Pour un format demofilms://film/...
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+DEEP LINKS ­ RELIER LE LIEN À LA DESTINATION
+
+ Le manifest laisse entrer le lien dans l'application.
+
+     Il reste à dire à la navigation vers quel écran l'envoyer.
+     Avec les routes typées, on associe un lien à une destination avec navDeepLink.
+     Pour tester, il suffira d'ajouter un lien à un page web redirigeant vers demofilms://film/<idfilm>
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+DEEP LINKS ­ DEPUIS UNE NOTIFICATION
+
+ Il est possible d'utiliser un deep link dans un
+    intent sans avoir à utiliser d'extra.
+
+     On fabrique le lien et on le wrap dans
+         un PendingIntent
+
+     TaskStackBuilder s'occupe de reconstruire la
+         pile de navigation pour que le bouton Retour
+         se comporte normalement.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+DEEP LINKS ­ APP LINKS VÉRIFIÉS
+
+ Un App Link relie un site et une application. Il devient alors possible d'ouvrir l'app à partir d'un lien https.
+
+     L'application déclare le lien avec autoVerify.
+     Le site publie un fichier assetlinks.json qui sert à établir une relation de confiance vérifiée et cryptographique entre votre
+
+         site internet et votre application Android.
+     Pour ce cours, vous n'avez pas de domaine : vous resterez sur le schéma personnalisé.
+CONTENU DU   Intents implicites
+COURS        Deep Links
+             Sécurité
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ
+
+ Ce dernier bloc couvrira trois outils qui permettront de mieux gérer l'accès à notre application et / ou ses
+    données.
+
+Outil               Rôle
+BiometricPrompt     Vérifier que c'est le propriétaire de l'appareil (empreinte, visage, code)
+Credential Manager  Se connecter : mots de passe, passkeys, Google
+Stockage chiffré    Conserver un secret (jeton) sur l'appareil
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ BIOMETRICPROMPT
+
+ Le système affiche l'invite et gère le capteur
+ Notre application ne reçoit jamais l'empreinte ni le visage : seulement « réussi » ou « refusé »
+ Il existe trois niveaux d'authentification :
+
+Constante          Signification
+BIOMETRIC_STRONG
+                   Biométrie forte (empreinte, visage sécurisé)
+BIOMETRIC_WEAK
+                   Reconnaissance faciale 2D, capteurs d'empreintes
+DEVICE_CREDENTIAL  digitales qui peuvent être plus facilement
+                   usurpés.
+
+                   Code, schéma ou NIP de l'appareil
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ BIOMETRICPROMPT ­ VÉRIFIER AU PRÉALABLE
+
+ Il faut éviter de prendre pour acquis que l'authentification biométrique est possible pour un utilisateur. Il existe
+    plusieurs situations ou cela ne sera pas possible.
+
+     Exemple : Un appareil sans écran verrouillé ne peut simplement pas offrir cette protection
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ BIOMETRICPROMPT ­ AFFICHER L'INVITE
+
+ Pour utiliser le BiometricPrompt, il faudra tout d'abord que notre activity hérite de FragmentActivity() plutôt que de
+    ComponentActivity().
+
+     FragmentActivity est compatible avec Compose.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ BIOMETRICPROMPT ­ RÉSULTATS POSSIBLES
+
+ Trois résultats sont possibles pour l'authentification :
+
+Callback                Signification                               Comportement de l'écran
+                                                                    Déverrouiller
+onAuthenticationSucceeded Identité confirmée                        Rien : l'invite reste ouverte
+
+onAuthenticationFailed  Une tentative ratée                         Rester verrouillé et offrir « Réessayer »
+
+onAuthenticationError   L'invite s'est terminée sans succès
+                        (annulation, trop d'essais, aucun capteur)
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ BIOMETRICPROMPT ­ VERROUILLER L'APP
+
+ On pourra ensuite verrouiller
+    l'écran après un certain délai.
+
+ ProcessLifecycleOwner : Cycle
+    de vie de l'application global.
+
+ Lorsqu'on revient à l'app, on
+    vérifie le délai qui s'est écoulé
+    depuis que celle-ci n'est plus
+    en avant plan.
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ CREDENTIAL MANAGER
+
+ Le Credential Manager est une API moderne introduite par Google
+    pour unifier et simplifier la façon dont les utilisateurs se connectent
+    aux applications Android.
+
+ Prise en charge de divers mécanismes d'authentification : permet aux
+    utilisateurs de s'inscrire ou de se connecter à votre application à l'aide
+    des éléments suivants :
+
+     Clés d'accès
+     Se connecter avec Google et autres mécanismes de connexion fédérée
+     Mots de passe
+     Identifiants numériques
+
+ https://developer.android.com/identity/credential-manager?hl=fr
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ CREDENTIAL MANAGER
+INTENTS IMPLICITES, DEEPLINKS ET SÉCURITÉ
+SÉCURITÉ ­ ANDROID KEYSTORE
+
+ Nous avons vu il y a quelques semaines comment obtenir un jeton et comment l'utiliser après une connexion
+    réussie auprès d'un API.
+
+ La question en suspens que nous avions était de savoir comment nous pouvions stocker le jeton pour persister
+    une connexion.
+
+ La solution est d'utiliser le KeyStore d'Android.
+
+     Il faudra alors chiffrer le jeton et l'encoder en base64 pour le stocker.
+     Au démarrage de l'app, on effectuera l'opération inverse.
+
+ Détails de l'implémentation dans la démo.
+

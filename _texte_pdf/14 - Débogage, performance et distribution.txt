@@ -1,0 +1,418 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #14 ­ DÉBOGAGE, PERFORMANCE ET
+DISTRIBUTION
+
+PAR : SÉBASTIEN HUOT
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+INTRODUCTION
+
+ Développer une application fonctionnelle sur son poste de travail n'est que la première étape du cycle de vie
+    logiciel.
+
+ Pour passer à une application prête pour le grand public, il faudra maîtriser trois volets essentiels :
+
+     Déboguer efficacement au-delà des outils de base.
+     Surveiller les performances en production et en développement.
+     Publier et maintenir son application sur les plateformes officielles.
+
+ C'est le thème du cours d'aujourd'hui.
+CONTENU DU   Débogage
+COURS        Performance
+             Distribution
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE
+
+ Pour investiguer différents problèmes, vous êtes devenus familiers avec l'utilisation de LogCat et du débogueur. Il
+    arrive cependant que l'on ait besoin d'un peu plus d'outils pour nous aider.
+
+ Pour documenter une erreur rencontrée, il est important de préciser le plus d'informations possible :
+
+     Modèle d'appareil.
+     Version d'Android.
+     Version de l'app.
+     La liste des étapes précises pour reproduire le problème.
+     La fréquence.
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE
+
+ Sans entrer dans les détails, nous allons survoler les différents outils qui pourraient vous servir en entreprise
+    lorsque la situation l'exige :
+
+     ADB
+     Crashlytics
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ ADB
+
+ Android Debug Bridge (ADB) permet de faire le pont entre l'ordinateur et l'appareil / émulateur.
+
+     Il est intégré aux Android SDK Platform-Tools.
+
+ ADB est déjà inclus avec le SDK d'Android. Pour pouvoir l'utiliser, il suffit de repérer le dossier platform-tools
+    (souvent dans Android/Sdk/platform-tools) et de l'ajouter aux variables d'environnement (PATH) de votre
+    système.
+
+ Pour tester votre configuration, essayez la commande suivante : adb version
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ ADB
+
+ Pour être en mesure de l'utiliser sur un téléphone physique, vous devez activer les options pour les développeurs.
+
+     Vous l'avez déjà fait si vous êtes en mesure de lancer vos apps sur le téléphone.
+
+ La commande adb devices affichera la liste des appareils accessibles.
+
+ S'il y a plus d'un appareil identifié (ex : émulateur et appareil physique), il faudra alors préciser dans les
+    commandes l'appareil sur lequel nous souhaitons exécuter la commande.
+
+     Ex : adb -s emulator-5554 install app/build/outputs/apk/debug/app-debug.apk
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ ADB
+
+ Une fois connecté, il existe une multitude de commandes pouvant être exécutées sur l'appareil.
+
+     https://developer.android.com/tools/adb?hl=fr#shellcommands
+
+ On peut par exemple effectuer une capture d'écran :
+
+ Ou effectuer un enregistrement de ce qui se produit à l'écran :
+
+ Ces commandes permettront de bien documenter les problèmes rencontrés.
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ CRASHLYTICS
+
+  Comme notre application est déployée localement sur les divers appareils, il peut devenir difficile d'identifier les
+     erreurs rencontrées par les utilisateurs.
+
+  Crashlytics est un outil de Firebase qui permettra d'accéder aux problèmes de notre application.
+
+  La plateforme nous aide à suivre, hiérarchiser et résoudre les problèmes en temps réel.
+
+  https://firebase.google.com/products/crashlytics
+  https://firebase.google.com/docs/crashlytics/get-started?platform=android
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ CRASHLYTICS
+
+  Dans Android Studio, utilisez l'assistant Firebase pour ajouter les dépendances pour Crashlytics.
+  Vous devriez avoir la dépendance dans le build.gradle (App) et le plugin dans build.gradle (Project).
+  https://firebase.google.com/docs/crashlytics/android/get-started?hl=fr#add-sdk
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ CRASHLYTICS
+
+ Pour tester, vous pouvez générer une exception.
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ CRASHLYTICS ­ DANS LA CONSOLE FIREBASE
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ CRASHLYTICS ­ DANS LA CONSOLE FIREBASE
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DÉBOGAGE ­ CRASHLYTICS ­ DANS LA CONSOLE FIREBASE
+CONTENU DU   Débogage
+COURS        Performance
+             Distribution
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PERFORMANCE MONITORING
+
+  Le SDK de Performance Monitoring peut automatiquement récolter des données sur le temps de
+     démarrage, le temps d'affichage et les requêtes réseau.
+
+  Un autre outil pour nous aider à améliorer notre application selon les données réelles.
+
+  Attention : certaines données peuvent prendre jusqu'à 24h avant d'être disponibles.
+
+  https://firebase.google.com/products/performance
+  https://firebase.google.com/docs/perf-mon/get-started-android
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PERFORMANCE MONITORING
+
+  Dans Android Studio, utilisez l'assistant Firebase pour ajouter les dépendances pour Performance Monitoring.
+  Vous devriez avoir la dépendance dans le build.gradle (App) et le plugin dans build.gradle (Project).
+  https://firebase.google.com/docs/perf-mon/get-started-android?hl=fr
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PERFORMANCE MONITORING
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PERFORMANCE MONITORING
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PERFORMANCE MONITORING
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PROFILER D'ANDROID STUDIO
+
+ D'autres outils sont fournis par Android Studio pour aider dans l'investigation de problèmes de performance.
+
+     Chacun de ces outils présente une courbe d'apprentissage importante.
+     L'important pour ce cours est simplement de savoir qu'ils existent.
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PROFILER D'ANDROID STUDIO
+
+ Capture System Activities (System Trace) : Permet d'enregistrer et d'analyser les interactions détaillées
+    entre l'application et les ressources système (coeurs CPU, threads, affichage des images) pour repérer les
+    ralentissements et problèmes de fluidité.
+
+ View Live Telemetry : Affiche en temps réel l'évolution globale des ressources consommées par
+    l'application (CPU, mémoire, réseau) afin de surveiller son comportement général en direct.
+
+ Find CPU Hotspots (Java/Kotlin Method Recording) : Enregistre l'exécution exacte de toutes les
+    méthodes Java et Kotlin pour mesurer leur durée d'exécution et repérer les fonctions qui consomment le
+    plus de CPU.
+
+ Find CPU Hotspots (Callstack Sample) : Capture périodiquement la pile d'appels (callstack) du code (Java,
+    Kotlin et natif C/C++) pour identifier les goulots d'étranglement CPU avec un impact minimal sur les
+    performances.
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ PROFILER D'ANDROID STUDIO
+
+ Analyze Memory Usage (Heap Dump) : Prend un instantané de la mémoire à un moment précis pour
+    inspecter les objets alloués, vérifier leur taille et détecter d'éventuelles fuites de mémoire.
+
+ Find Memory Leaks with LeakCanary : Intègre l'outil LeakCanary directement dans le profiler pour détecter
+    automatiquement et analyser les fuites de mémoire (objets qui ne sont pas libérés par le Garbage Collector).
+
+ Track Memory Consumption (Java/Kotlin Allocations) : Suit en continu l'allocation et la libération des
+    objets Java et Kotlin pour comprendre comment et où la mémoire est utilisée au fil du temps.
+
+ Track Memory Consumption (Native Allocations) : Surveille les allocations et libérations de mémoire
+    effectuées par le code natif (C/C++) afin d'optimiser l'empreinte mémoire de bas niveau.
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+PERFORMANCE ­ LAYOUT INSPECTOR
+
+ Il existe également un outil qui permettra de valider le nombre de recomposition
+    de notre interface.
+
+     Il devient alors possible de valider les interactions entre les Composable, les ViewModels et
+         les données.
+CONTENU DU   Débogage
+COURS        Performance
+             Distribution
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ PUBLICATION
+
+  Vous avez maintenant tout ce qu'il faut pour développer des applications mobiles professionnelles. Il vous reste
+     qu'à partager vos créations au monde entier.
+
+  La publication d'applications Android peut se faire via un site web que vous gérez vous-même. Les usagers
+     pourront alors télécharger l'application sur votre site et l'installer.
+
+  Toutefois, je recommande fortement d'utiliser les plateformes de distribution officielles plutôt que
+     cette technique.
+
+  https://developer.android.com/studio/publish#publishing-unknown
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ BOUTIQUE
+
+  Les plateformes de distribution vous donnent une vitrine importante, un sceau de confiance et des fonctionnalités
+     de monétisation simple.
+
+  La plateforme de distribution Google Play est la plus utilisée pour les applications Android.
+
+  Il en existe toutefois plusieurs autres.
+
+       Exemples :
+
+             Samsung Galaxy Store
+             Amazon Appstore
+             F-Droid
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ COMPTE DÉVELOPPEUR
+
+  La première étape pour publier sur ces boutiques est d'ouvrir un compte développeur.
+
+  Le coût du côté de Google Play est de 25 USD une seule fois. (comparativement à 99 USD annuellement chez
+     Apple)
+
+  Comme le compte sera associé à votre nom ou à votre entreprise, il peut y avoir un délai avant l'ouverture et des
+     documents officiels à envoyer pour prouver votre identité.
+
+  C'est également l'étape où vous « signez » le contrat d'entente avec la boutique.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ COMPTE DÉVELOPPEUR
+
+  Si vous prévoyez faire payer les usagers pour utiliser vos applications, vous devez vous créer un profil
+     supplémentaire qui inclut habituellement des détails sur les taxes, les impôts, etc.
+
+  Sans surprise, vous devrez déclarer les revenus que vous faites avec les ventes.
+  Les plateformes vous remettront des rapports de ventes et elles s'occupent habituellement de remettre les taxes
+
+     perçues pour vous.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ APPLICATION
+
+  Une fois que vous aurez accès à votre compte, vous pouvez maintenant créer la fiche d'une application.
+
+  La majorité des informations de la fiche sont modifiables jusqu'à la publication et elle n'est pas encore publique.
+
+  Selon les plateformes, vous aurez des informations obligatoires à fournir à propos de votre application
+     dans toutes les langues ciblées.
+
+       Catégorie, public cible, information de contact, images, description, etc.
+
+  La boutique utilisera les données pour personnaliser les résultats dans leur application de téléchargement.
+
+  Attention de bien respecter les exigences pour que votre application soit acceptée.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ MONÉTISATION
+
+  Les plateformes offrent plusieurs options pour monétiser vos applications.
+
+  Habituellement, on retrouve ces 3 types :
+
+       Produit consommable : L'utilisateur peut l'acheter plusieurs fois; une fois utilisé ou épuisé, il doit être racheté.
+
+             Ex.: Monnaie de jeu
+
+       Produit non consommable : Acheté une seule fois, il reste associé de façon permanente au compte de l'utilisateur et se
+          restaure sur ses autres appareils.
+
+             Ex.:Version premium
+
+       Abonnement : Donne accès à du contenu ou à des fonctionnalités sur une base récurrente (mensuelle, annuelle, etc.)
+          jusqu'à l'annulation.
+
+  https://developer.android.com/distribute/play-billing
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ MONÉTISATION
+
+  Les plateformes vont généralement garder 30% des revenus en frais de service.
+
+       https://support.google.com/googleplay/android-developer/answer/112622?hl=en
+
+  Ces frais ne plaisent pas à tout le monde ...
+
+       https://en.wikipedia.org/wiki/Epic_Games_v._Apple
+
+  Depuis 2021, vous pouvez le faire baisser à 15% selon certaines conditions.
+
+       Pour Google :Tout développeur qui s'inscrit au programme via Google Play Console obtient un taux de 15 % sur son
+          premier million de dollars (USD) de revenus annuels chaque année civile.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ MONÉTISATION
+
+  Google Play permet de définir un prix de base et de laisser la plateforme convertir automatiquement le
+     montant en monnaie locale (avec règles d'arrondi et taxes selon les pays).
+
+  Vous pouvez également ajuster manuellement le prix pour certains pays ou régions.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ PUBLICATION
+
+  Lorsque votre compte est ouvert et qu'une application est créée, vous pouvez maintenant envoyer votre
+     application.
+
+  Il suffit de créer un « release » dans votre fiche d'application et d'y envoyer votre application
+     compilée.
+
+  Vous pouvez alors gérer les versions et la description de chaque mise à jour.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ PUBLICATION
+
+  Pour créer l'application compilée qui pourra être envoyée à la plateforme, il faut générer une Android App Bundle
+     signée.
+
+  Les APK (l'ancien format de distribution) ne sont plus acceptés depuis mi-2021.
+
+  https://developer.android.com/studio/publish/preparing
+  https://developer.android.com/studio/publish/versioning
+  https://developer.android.com/studio/publish/app-signing
+  https://developer.android.com/guide/app-bundle
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ VALIDATION
+
+  Vous avez accepté un contrat lors de la création de votre compte développeur. Vos applications doivent
+     maintenant respecter certaines conditions pour être publiées.
+
+  Certaines plateformes font même une validation complète de votre application avant de la publier.
+
+       En fait, Google Play soumet les applications à une revue automatisée et parfois humaine avant leur mise en ligne ou lors de
+          mises à jour, et peut bloquer ou rejeter une version non conforme.
+
+  https://developer.android.com/distribute/play-policies
+  https://play.google.com/about/developer-content-policy/
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ VALIDATION
+
+  Il faut prévoir du temps pour la validation. Parfois même plusieurs jours (surtout pour un nouveau compte). Il ne
+     faut donc pas envoyer votre application en révision la veille de la publication annoncée.
+
+       Sur Google Play, un compte développeur personnel récent doit d'ailleurs respecter une période de test fermé (14 jours
+          avec au moins 12 testeurs actifs) avant de pouvoir demander l'accès à la production.
+
+  Si votre application est refusée, vous recevrez la raison et vous devrez corriger le tout.
+
+  Les raisons les plus communes de refus sont : l'application plante, droit d'auteur, confidentialité, données
+     manquantes et contenu inapproprié.
+
+  Apple est encore plus sévère : https://developer.apple.com/app-store/review/#common-apprejections
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ VALIDATION
+
+  Une fois que l'application est acceptée, la version est figée et peut être publiée.
+  Les mises à jour et la modification de certaines métadonnées (titre de l'app, description, captures d'écran, etc.)
+
+     doivent être soumises à de nouvelles vérifications.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ PLATEFORMES DE TESTS OU INTERNES
+
+  Certaines plateformes sont également disponibles pour publier des applications, mais à un nombre
+     restreint d'usagers.
+
+  Ceci nous permet de faire tester l'application et de récolter des commentaires avant de la publier au grand
+     public.
+
+  Il est également possible de publier des applications dans un contexte plus contrôlé comme pour une application
+     pour les employés d'une entreprise par exemple.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ PLATEFORMES DE TESTS OU INTERNES
+
+  https://firebase.google.com/products/app-distribution
+  https://developer.apple.com/testflight/
+  https://support.google.com/googleplay/work/answer/6145139#publishprivate
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+DÉBOGAGE, PERFORMANCE ET DISTRIBUTION
+DISTRIBUTION ­ RAPPORTS ET SUIVI
+
+  Finalement, les plateformes offrent plusieurs rapports qui nous permettent de mesurer nos ventes et nos
+     téléchargements.
+
+  Il est également important de gérer les commentaires des usagers.
+  La majorité des plateformes permettent aux usagers de commenter et de donner une note, ce qui influence
+
+     grandement les téléchargements futurs.
+
+D'après le matériel de cours de Gabriel Trudeau Saint-Hilaire (Cégep Saint-Jean-sur-Richelieu)
+

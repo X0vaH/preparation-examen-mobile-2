@@ -1,0 +1,232 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #3 ­ CYCLE DE VIE ET
+PROGRAMMATION ASYNCHRONE
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   Cycle de vie d'un composant Android
+COURS        Pourquoi l'asynchronisme ?
+             Historique :Threads et AsyncTask
+             Coroutines Kotlin
+
+                 Les fonctions suspend
+                 Les Dispatchers
+                 Le cycle de vie : lifecycleScope et LaunchedEffect
+                 Introduction aux Flows
+CYCLE DE VIE D'UNE ACTIVITY
+RAPPEL
+
+Lorsque l'Activity est visible à l'écran, elle passe
+par les états Created, Started ou Resumed.
+Lorsqu'elle est partiellement visible ou qu'elle
+n'est plus le point central, elle est Paused.
+Lorsqu'elle n'est pas visible, elle est Stopped.
+Finalement, lorsqu'elle n'existe plus, elle est
+Destroyed.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+CYCLE DE VIE ­ RAPPEL
+
+ En résumé : Le cycle de vie des Activity demeure le même dans un projet Kotlin / Jetpack.
+
+ Certains événements sont considérés critiques :
+
+     La rotation de l'écran : provoque la destruction et la recréation de l'activity.
+     Mise en arrière-plan provoque la mise en pause / arrêt temporaire de l'activity sans la détruire.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+CYCLE DE VIE D'UN COMPOSABLE
+
+ Compose introduit son propre cycle de vie pour les composants graphiques :
+
+    1. Composition : Le composable est affiché pour la première fois
+    2. Recomposition : Le composable s'exécute à nouveau suite à un changement d'état.
+    3. Décomposition : Le composable est retiré de l'écran.
+
+ Il faudra toujours faire attention à ce qu'une tâche démarrée par un composant soit arrêtée proprement
+    lorsqu'on quitte la composition.
+CONTENU DU   Cycle de vie d'un composant Android
+COURS        Pourquoi l'asynchronisme ?
+             Historique :Threads et AsyncTask
+             Coroutines Kotlin
+
+                 Les fonctions suspend
+                 Les Dispatchers
+                 Le cycle de vie : lifecycleScope et LaunchedEffect
+                 Introduction aux Flows
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+POURQUOI L'ASYNCHRONISME ?
+
+ Par défaut, tout le code Android s'exécute sur un seul Thread, soit le Thread principal.
+
+ Voici les principaux rôles de ce Thread :
+
+     Mesurer, disposer et dessiner les éléments graphiques à l'écran.
+
+           En tenant compte d'un taux de rafraichissement de 60 FPS, l'écran doit se rafraichir toutes les 16,6 ms.
+
+     Réagir aux événements utilisateur (clics, défilements, saisies clavier, etc.)
+
+ Ce Thread est déjà bien occupé!
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+POURQUOI L'ASYNCHRONISME ?
+
+ Que se passe-t-il si on effectue une requête réseau de 2 secondes sur le Thread principal?
+
+     L'interface gèle.
+     L'utilisateur ne peut plus interagir avec l'app.
+
+ Et si la même opération prend plus de 5 secondes?
+
+     Le système affiche un dialogue ANR (Application Not Responding) proposant de forcer la fermeture de l'application.
+
+ Pour éviter que cela ne survienne, il faudra éviter d'effectuer des opérations d'entrée / sortie ou d'utilisation de
+    CPU intensif sur le Thread principal.
+CONTENU DU   Cycle de vie d'un composant Android
+COURS        Pourquoi l'asynchronisme ?
+             Historique :Threads et AsyncTask
+             Coroutines Kotlin
+
+                 Les fonctions suspend
+                 Les Dispatchers
+                 Le cycle de vie : lifecycleScope et LaunchedEffect
+                 Introduction aux Flows
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+HISTORIQUE :THREADS ET ASYNCTASK
+
+ Plusieurs solutions ont été pensés au départ pour décharger le Thread principal.
+ La première étant d'utiliser directement des Threads en Java.
+
+ Cette solution n'a pas été retenue à long terme pour les raisons suivantes :
+
+     La syntaxe est verbeuse et difficile à lire.
+     Le coût en mémoire est élevé.
+     Aucun lien automatique avec le cycle de vie de l'Activity.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+HISTORIQUE :THREADS ET ASYNCTASK
+
+ Une deuxième solution a été introduite par Google : AsyncTask<Params, Progress, Result>
+
+     Structurée autour des méthodes doInBackground() et onPostExecute()
+
+ Cette solution est présentement dépréciée depuis 2020 pour les raisons suivantes :
+
+     Fuites de mémoire : Gardait une référence vers l'Activity parent.
+     Ne gérait pas bien l'annulation d'une tâche lors de la rotation d'écran.
+     Risque d'exception après l'exécution lorsqu'on tentait de modifier une Activity qui était détruite.
+HISTORIQUE :THREADS ET ASYNCTASK
+EXEMPLE D'IMPLÉMENTATION
+
+ Bien que cette approche ne soit pas
+    recommandée, il est possible que vous ayez à
+    travailler dans un projet où ce type
+    d'implémentation a été mis en place.
+CONTENU DU   Cycle de vie d'un composant Android
+COURS        Pourquoi l'asynchronisme ?
+             Historique :Threads et AsyncTask
+             Coroutines Kotlin
+
+                 Les fonctions suspend
+                 Les Dispatchers
+                 Le cycle de vie : lifecycleScope et LaunchedEffect
+                 Introduction aux Flows
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN
+
+ Une coroutine est une tâche qui peut être suspendue, puis reprise, sans bloquer le thread principal.
+
+     Le code asynchrone produit se lit comme du code séquentiel, sans empilement de callbacks.
+
+ On peut exécuter des milliers de coroutines simultanément sur un petit nombre de threads système.
+
+     Lorsqu'une coroutine est suspendue, le thread peut passer à une autre coroutine pour y revenir plus tard.
+     Un dispatcher permet de lier les différents threads / groupe de threads aux coroutines.
+
+           Nous y reviendrons sous peu.
+
+ Il sera donc possible d'utiliser ce concept pour libérer le thread principal de certaines tâches.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN ­ SUSPEND
+
+ Une coroutine est une tâche qui peut être suspendue puis reprise, sans bloquer le thread qui l'a lancée.
+
+ En Kotlin, une fonction marquée suspend représente une coroutine.
+
+ Ce type de fonction peut être appelée dans deux contextes :
+
+     Par une autre fonction suspend.
+     Par l'entremise d'une portée de coroutine (CoroutineScope)
+
+ Il faudra idéalement lier la coroutine à un thread / groupe de thread à l'aide d'un dispatcher.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN ­ COROUTINESCOPE
+
+ La portée d'une coroutine (CoroutineScope) permet d'indiquer à quoi la coroutine est attachée par rapport à son cycle
+    de vie.
+
+     Dans un contexte Android, on pourrait donc lier une coroutine au cycle de vie d'une Activity.
+     Cele permettra de mettre fin à l'exécution d'une coroutine lorsque l'Activity associée est détruite.
+
+ Dans un contexte de développement Android, les 3 principales
+   portées sont les suivantes :
+
+       lifecycleScope : La coroutine est liée au cycle de vie de l'Activity ou
+           du Fragment.
+
+       viewModelScope : La coroutine est liée au ViewModel. Nous y
+           reviendrons.
+
+       CoroutineScope :Associée manuellement. À éviter puisqu'on
+           devient responsable de son annulation.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN ­ COROUTINESCOPE
+
+ Il existe également une portée de coroutine propre à Jetpack Compose : il s'agit de LaunchedEffect, qui est un
+    composable spécial.
+
+     Permet de lancer une coroutine à partir d'un composable, lorsque celui-ci entre dans la composition.
+     Lorsque l'élément quitte la composition, Compose annule automatiquement la coroutine.
+
+ Exemple d'utilisation :
+
+     Le paramètre actuellement vide (Unit) représente une clé qui permettrait de relancer la composition si sa valeur est
+         modifiée.
+
+     Il faudra alors préciser le dispatcher à l'aide de la méthode withContext()
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN ­ LES DISPATCHERS
+
+ Les dispatchers permettent d'indiquer à la coroutine sur quel pool de threads s'exécuter.
+
+ Les 3 principaux dispatchers sont les suivants :
+
+     Dispatchers.Main : Pour les tâches liées à l'interface.
+     Dispatchers.IO : Optimisé pour les opérations d'entrée/sortie.
+
+           Communication réseau.
+           Accès à des fichiers.
+           Accès à une base de données,
+           Etc.
+
+     Dispatchers.Default : Optimisé pour le calcul intensif.
+
+           Calculs.
+           Traitement de données.
+           Etc.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN ­ INTRODUCTION AUX FLOWS
+
+ Un Flow est une façon de représenter un flux de valeurs qui peuvent arriver au fil du temps.
+
+ Caractéristiques :
+
+     Contrairement à suspend, Flow émet un flux de valeurs au fil du temps.
+     Cold Stream : Il ne commencera à émettre que lorsqu'un récepteur écoute.
+
+ Utilise un modèle Émetteur / Récepteur :
+
+     Côté émetteur (emit) : Le repository produit des états successifs.
+     Côté récepteur(collect) : L'UI réagit à chaque nouvelle valeur reçue.
+CYCLE DE VIE ET PROGRAMMATION ASYNCHRONE
+COROUTINES KOTLIN ­ INTRODUCTION AUX FLOWS
+

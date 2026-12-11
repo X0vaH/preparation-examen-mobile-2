@@ -1,0 +1,485 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #6 ­ SQLITE ET ROOM
+
+PAR : SÉBASTIEN HUOT
+CONTENU DU   Persistance des données
+COURS        SQLite
+             Room
+
+                 Entity
+                 DAO
+                 Database
+
+             Liaison des composants
+
+                 Création du Repository
+                 Création d'une classe Application
+                 Ajustements aux ViewModels
+
+             Migrations
+             Database Inspector
+SQLITE ET ROOM
+PERSISTANCE DES DONNÉES
+
+ Nous avons vu jusqu'à présent comment utiliser JetPack Compose pour créer une interface et permettre la
+    navigation dans une architecture MVVM.
+
+ Nous avons cependant toujours utilisé une fausse base de données pour simplifier le tout.
+
+ Le cours d'aujourd'hui nous permettra d'intégrer une base de données locale à même le téléphone. Nous
+    utiliserons les technologies suivantes pour mettre en place cette persistance :
+
+     SQLite
+     Room
+SQLITE ET ROOM
+PERSISTANCE DES DONNÉES
+
+ Avec les différentes couches de notre application, on peut se demander ou se situe la persistance dans notre
+    architecture.
+
+ Sur le plan conceptuel, on devrait garder ces règles en tête :
+
+     La persistance ne doit pas être connue de Compose.
+     Le ViewModel ne devrait pas écrire du SQL.
+     Le Repository reste l'abstraction utilisée par le reste de l'application.
+     Room devient l'implémentation réelle de notre source de données locale
+SQLITE ET ROOM
+PERSISTANCE DES DONNÉES
+
+ Avant même de se lancer dans la mise en place d'une base de données, il faudra importer les librairies suivantes :
+
+     room-runtime : Bibliothèque principale de Room. Elle fournit l'API d'abstraction au-dessus de SQLite.
+     room-compiler : Générateur de code SQL au moment de la compilation.
+     room-ktx : Permet le support des Coroutines / Flows Kotlin.
+     google-devtools-ksp : Compilateur d'annotations Kotlin (utilisé par room-compiler).
+CONTENU DU   Persistance des données
+COURS        SQLite
+             Room
+
+                 Entity
+                 DAO
+                 Database
+
+             Liaison des composants
+
+                 Création du Repository
+                 Création d'une classe Application
+                 Ajustements aux ViewModels
+
+             Migrations
+             Database Inspector
+SQLITE ET ROOM
+SQLITE
+
+ SQLite est un moteur de base de données relationnelle embarqué créé en 2000.
+
+     À l'origine pour un projet de la U.S. Navy sur des navires de guerre.
+     L'objectif était de proposer un moteur de base de données SQL autonome, embarqué, sans serveur et ne nécessitant
+
+         aucune configuration.
+
+ Les données sont organisées en tables, lignes et colonnes.
+     Rien de différent de ce que vous connaissez déjà!
+
+ La base est locale : aucune connexion réseau n'est nécessaire.
+
+ Android fournit les API SQLite, mais leur utilisation directe demande davantage de code.
+SQLITE ET ROOM
+SQLITE
+
+ SQLite est intégré nativement dans Android depuis sa version 1.0, qui a vu le jour en septembre 2008.
+
+ Les développeurs devaient alors interagir directement avec le Framework via l'API SQLiteOpenHelper.
+
+ Plusieurs opérations devaient être effectuées pour obtenir un fonctionnement adéquat :
+
+     Écrire manuellement les requêtes SQL sous forme de chaînes de caractères.
+     Gérer soi-même la création des tables.
+     Parser manuellement les objets Cursor.
+     Gérer le multithreading.
+
+ En résumé, c'était très propice aux erreurs à l'exécution.
+CONTENU DU   Persistance des données
+COURS        SQLite
+             Room
+
+                 Entity
+                 DAO
+                 Database
+
+             Liaison des composants
+
+                 Création du Repository
+                 Création d'une classe Application
+                 Ajustements aux ViewModels
+
+             Migrations
+             Database Inspector
+SQLITE ET ROOM
+ROOM
+
+ Google a effectué le lancement de la bibliothèque Room en 2017.
+
+ L'objectif de Room n'est pas de remplacer SQLite, mais d'en moderniser l'accès en offrant une couche
+    d'abstraction supplémentaire (ORM).
+
+     ORM (Object-Relational-Mapping) : Outil de programmation qui sert de pont entre un code orienté objet et une base de
+         données relationnelle
+
+ Fonctionnalités principales d'un ORM:
+
+     Mappage de structures : Chaque classe devient une table, chaque propriété/attribut devient une colonne.
+     Génération de SQL : Il traduit vos opérations de code (save(), delete(), update()) en requêtes SQL correspondantes
+
+         (INSERT, DELETE, UPDATE).
+     Conversion de types : Il convertit automatiquement les types de données SQL (ex:VARCHAR, INTEGER) vers les types
+
+         de votre langage (ex: String, Int, Boolean).
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE
+
+ Room utilise 3 composantes principales dans son architecture :
+
+     Entity : Représente une table dans la base de données.
+     Data Access Object (DAO) : Définit les méthodes d'accès aux données (CRUD).
+     Database : Point d'entrée principal vers la bd SQLite.
+
+ View  ViewModel  Repository  Room Database  DAO  Entities
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ ENTITY
+
+ Lorsque nous créerons une entité, il sera important d'ajouter des annotations pour indiquer :
+
+     Le nom de la table
+     La clé primaire
+
+           Le fait d'ajouter une valeur par défaut de 0 nous permettra de na pas avoir à fournir une valeur.
+
+ La création d'entité peut s'effectuer dans un package database/local.
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ ENTITY
+
+ Il ne faut pas faire l'erreur d'utiliser directement les classes de l'entité comme
+    modèle de données de l'UI.
+
+ La logique métier doit demeurer dans une classe séparée, même si elle peut
+    être très semblable à son entité.
+
+     Cela nous permettra d'utiliser des enum ou d'ajouter des méthodes membres aux
+         différents objets.
+
+ Il faudra plutôt fournir des méthodes d'extension qui nous permettront
+    facilement de convertir les objets.
+
+     L'exemple de code représente un fichier FilmMapper, situé dans un package data.
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ DAO
+
+ Il s'agit d'une interface où il sera possible de définir les différentes méthodes de lecture et d'écriture à la base de
+    données.
+
+ On décrit les opérations avec des annotations Room.
+
+     @Query : Les requêtes.
+     @Insert : Les ajouts.
+     @Update : Les modifications.
+     @Delete : Les suppressions.
+
+ On créera généralement un DAO par entité.
+
+ Les DAO devraient se situer dans le package database/local
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ DAO ­ @SELECT
+
+ À la base, une requête peut retourner une entité ou une liste d'entités.
+
+ Cependant, un des avantages d'utiliser Room et qu'il peut aussi retourner un flux réactif de données.
+
+     Room peut donc observer la table et émettre une nouvelle liste, sans qu'on ait besoin de rafraîchir manuellement.
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ DAO ­ @SELECT
+
+ Le fonctionnement du flux réactif peut sembler un peu « magique », ce qui n'est pas l'idéal dans un contexte
+    d'apprentissage. Essayons d'en éclaircir le fonctionnement.
+
+ Dans la librairie Room, la classe InvalidationTracker a un rôle bien précis :
+
+     Signaler que des données ne sont plus à jour.
+
+ Voici la mécanique qui se trouve derrière :
+
+     Room installe des déclencheurs (triggers) SQLite sur la table observée.
+     Lorsqu'un UPDATE, INSERT ou DELETE survient sur cette table, l'InvalidationTracker de Room est notifié que la table a
+
+         changé.
+     L'InvalidationTracker signale alors à tous les Flow ou LiveData actifs qui dépendent de cette table qu'ils doivent se rafraîchir.
+     Room réexécute la requête SQL complète en arrière-plan et émet le nouveau résultat dans le Flow.
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ DAO ­ @INSERT, @UPDATE, @DELETE
+
+ Pour ajouter une donnée :
+
+ Pour modifier une donnée :
+
+ Pour supprimer une donnée :
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ DATABASE
+
+ La classe identifiée @Database sert de point d'entrée central et de pont entre votre application et la base de
+    données SQLite locale sur l'appareil.
+
+ Cette classe a plusieurs rôles :
+
+     Indiquer les entités.
+     Indiquer la version du schéma.
+     Exposer les DAO.
+
+ Elle sera située dans un package database/local.
+SQLITE ET ROOM
+ROOM ­ ARCHITECTURE ­ DATABASE
+
+ Cette classe aura quelques caractéristiques
+    particulières :
+
+     Elle devra être abstraite
+     Elle héritera de la classe RoomDatabase.
+     Elle implémentera le patron Singleton.
+
+           synchronized pour garantir le verrouillage
+               (Mutex) pour la gestion des threads.
+
+           @Volatile pour forcer le système à ce que toute
+               écriture dans la variable INSTANCE soit
+               immédiatement visible par tous les autres threads
+               dans la mémoire RAM principale
+
+ L'instanciation d'un RoomDatabase est très
+    lourde en ressources, c'est pourquoi
+    l'utilisation d'un Singleton est conseillée.
+CONTENU DU   Persistance des données
+COURS        SQLite
+             Room
+
+                 Entity
+                 DAO
+                 Database
+
+             Liaison des composants
+
+                 Création du Repository
+                 Création d'une classe Application
+                 Ajustements aux ViewModels
+
+             Migrations
+             Database Inspector
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS
+
+ Les 3 composantes principales de l'architecture de Room étant définies, il nous reste quelques étapes à effectuer
+    pour rendre le tout fonctionnel :
+
+     Créer un nouveau Repository utilisant la base de données
+     Rendre disponible la base de données et le repository dès le lancement de l'application.
+     Ajuster les ViewModels :
+
+           Pour le passage en paramètre du Repository à la création.
+           Pour l'utilisation du StateFlow réactif pour la liste de données.
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­
+ROOMFILMREPOSITORY
+
+ Nous pouvons maintenant créer un
+    RoomFilmRepository qui utilisera un FilmDao
+    pour effectuer les différentes opérations.
+
+ C'est ici que les entités seront également
+    converties en objets du modèle et vice-versa.
+
+ Contrairement aux DAO qu'on retrouvera
+    pour chaque entité, on aura généralement un
+    Repository par module / groupe de
+    fonctionnalités liées.
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­ CLASSE APPLICATION
+
+ Pour que notre système fonctionne correctement, il faudra que notre classe Database et nos Repositories
+    soient disponibles dès le lancement de notre application.
+
+ Dans un système Android, il existe déjà une classe Application qui est lancée au démarrage d'une app.
+
+     Nous pourrons donc créer une classe dérivée de celle-ci en premier lieu :
+
+     Puis il faudra modifier le manifest pour indiquer que nous souhaitons remplacer la classe Application qui est lancée au
+         démarrage
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­ AJUSTEMENTS AUX VIEWMODELS
+
+ Il faudra maintenant fournir au ViewModel le Repository par injection de dépendance.
+
+     On pourra faire cette opération à partir de l'endroit où on définit la navigation.
+
+ Il faudra tout d'abord récupérer le Repository à partir du contexte de l'application :
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­ AJUSTEMENTS AUX VIEWMODELS
+
+ On pourra finalement instancier le ViewModel en lui injectant le repository obtenu.
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­ AJUSTEMENTS AUX VIEWMODELS
+
+ Nous avons mentionné précédemment qu'un des avantages d'utiliser Room était la possibilité d'observer un
+    Flux de données.
+
+     Cela peut s'avérer très utile pour qu'une liste soit mise à jour automatiquement après des modifications aux données.
+     Notre code était un peu biaisé actuellement puisqu'en travaillant avec une même liste de données, nos écrans se mettaient
+
+         automatiquement à jour, ce qui ne sera pas le cas avec les données d'une base de données.
+
+ Il est également possible de combiner plusieurs flux ensemble avec la fonction combine.
+
+     L'avantage d'une telle approche sera de pouvoir générer un UIState en lecture seule dès qu'un changement se produit sur
+         un des flux de données.
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­ AJUSTEMENTS AUX VIEWMODELS
+
+ Prenons donc exemple sur la liste de films. Nous pourrions définir tout d'abord un enum pour les différentes
+    options de tri.
+
+ Nous pourrions ensuite conserver l'état du tri et du film sélectionné dans des MutableStateFlow.
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­
+AJUSTEMENTS AUX VIEWMODELS
+
+ Notre uiState serait ensuite obtenu en
+    combinant 3 flux de données:
+
+      La liste de données obtenue du repository.
+
+      Les différentes options de tri.
+
+      La sélection d'un film.
+
+ stateIn
+
+      scope : La portée de la coroutine.
+
+      started : Met en pause l'écoute de la base de
+         données si l'écran n'est plus visible pendant plus
+         de 5 secondes
+
+      initialValue : Fournit l'état de départ pendant
+         que Room charge la première liste.
+SQLITE ET ROOM
+LIAISON DES COMPOSANTS ­ AJUSTEMENTS AUX VIEWMODELS
+
+ Le reste des fonctions ne fait que changer les valeurs des propriétés associées aux différents flux, ce qui force la
+    mise à jour de l'état.
+CONTENU DU   Persistance des données
+COURS        SQLite
+             Room
+
+                 Entity
+                 DAO
+                 Database
+
+             Liaison des composants
+
+                 Création du Repository
+                 Création d'une classe Application
+                 Ajustements aux ViewModels
+
+             Migrations
+             Database Inspector
+SQLITE ET ROOM
+MIGRATIONS
+
+ Une fois la base de données créée, il faudra effectuer des migrations pour les modifications futures de la structure
+    de la base de données.
+
+ L'idée derrière les migrations est de gérer les modifications à la structure par incréments, pour éviter d'avoir à
+    toujours recréer la structure de la base de données.
+
+     Cela permettra de minimiser les risques de perte de données.
+
+ Il y a deux façons de gérer les migrations avec Room :
+
+     Automatiquement : Lorsque les modifications n'impliquent aucune décision à prendre.
+
+           Ex : Ajout d'une colonne nullable ou avec une valeur par défaut, ajout d'une table, suppression d'une colonne.
+
+     Manuellement : Si une décision est requise.
+
+           Ex : Renommer une colonne (Room ne sait pas s'il s'agit d'un renommage ou d'une suppression), changer le type d'une colonne, séparer
+               une colonne en deux colonnes, etc.
+SQLITE ET ROOM
+MIGRATIONS
+
+ En général, il faudra conserver un système hybride en considérant la règle suivante :
+
+     Si possible, on laisse l'auto-migration gérer nos modifications.
+     Si ce n'est pas le cas, on crée notre script manuellement.
+
+ C'est dans la classe possédant l'annotation @Database qu'on pourra gérer les migrations.
+
+ Important : Ne jamais effectuer de modification de structure directement dans la base de données.
+SQLITE ET ROOM
+MIGRATIONS ­ EXEMPLE ­ AJOUT D'UNE COLONNE
+
+ Dans notre projet de Films, supposons que nous souhaitons ajouter une colonne optionnelle « realisateur ».
+
+     Nous ferons tout d'abord toutes les modifications nécessaires à l'entité, à la classe de logique, aux ViewModels impliqués et
+         aux différents Composable.
+
+ Comme il s'agit d'une modification ne nécessitant aucune décision, on pourra gérer le tout par l'automigration.
+
+ Avant de se lancer dans quoi que ce soit, il faudra ajouter une configuration pour que les scripts de migrations
+    puissent être générés dans un répertoire Schemas.
+
+     Dans build.gradle (App)
+SQLITE ET ROOM
+MIGRATIONS ­ EXEMPLE ­ AJOUT D'UNE COLONNE
+
+ Dans la classe possédant l'annotation @Database :
+SQLITE ET ROOM
+MIGRATIONS ­ EXEMPLE ­ RENOMMER UNE COLONNE
+
+ Après vérification, nous réalisons que le nom de la colonne est incorrect et qu'il faut la renommer pour
+    nomRealisateur. Il faudra alors ajouter une migration manuellement.
+
+ Dans un package database/migrations, il faudra ajouter le script de migration Migration2To3.kt :
+SQLITE ET ROOM
+MIGRATIONS ­ EXEMPLE ­ RENOMMER UNE COLONNE
+
+ Pour éviter d'avoir à spécifier chaque migration à exécuter manuellement, on pourra regrouper celles-ci dans un
+    tableau.
+
+ Dans un package database/migrations, il faudra ajouter le script de migration AllMigrations.kt :
+
+ On pourra alors ajouter l'exécution des migrations manuelles dans la classe @Database avec la fonction
+    addMigrations(), juste avant la fonction build().
+SQLITE ET ROOM
+MIGRATIONS ­ EXEMPLE ­ RENOMMER UNE COLONNE
+CONTENU DU   Persistance des données
+COURS        SQLite
+             Room
+
+                 Entity
+                 DAO
+                 Database
+
+             Liaison des composants
+
+                 Création du Repository
+                 Création d'une classe Application
+                 Ajustements aux ViewModels
+
+             Migrations
+             Database Inspector
+SQLITE ET ROOM
+DATABASE INSPECTOR
+
+ Lorsque votre application est en cours d'exécution, vous pouvez utiliser la fenêtre « App Inspection » pour
+    vérifier les données. Le bouton pour accéder à celle-ci se trouve dans la barre de menu de gauche :
+

@@ -1,0 +1,271 @@
+420-5C4-ST
+DÉVELOPPEMENT MOBILE
+AVANCÉ
+
+COURS #13 ­ INTERNATIONALISATION ET
+ACCESSIBILITÉ
+
+PAR : SÉBASTIEN HUOT
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTRODUCTION
+
+ Lorsque nous développons une application en Amérique, il est assez fréquent de devoir supporter au moins deux
+    langues. L'internationalisation de notre application est alors requise.
+
+ L'internationalisation pourra également impliquer d'autres changements comme les unités de mesure, les devises
+    monétaires, etc.
+
+ Dans un même ordre d'idée, on souhaitera rendre notre application fonctionnelle pour le plus grand nombre de
+    personnes possibles, peu importe la façon utilisée pour interagir avec l'appareil.
+
+     Il faudra alors tenir compte de l'accessibilité pour notre développement.
+
+ C'est le sujet principal du cours d'aujourd'hui
+CONTENU DU   Internationalisation
+COURS        Accessibilité
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ I18N / L10N
+
+ i18n : Un « numéronyme » signifiant internationalisation.
+
+     Pourquoi 18? Parce qu'il y a 18 lettres entre le premier i et le dernier n dans internationalisation.
+     C'est le principe de concevoir l'application pour qu'elle puisse être adaptée, sans changer le code.
+     C'est la préparation : on s'assure qu'aucun texte, aucune date, aucun nombre n'est figé dans le code.
+
+ l10n : Localisation (pas dans le sens géolocalisation)
+
+     Adapter l'application à une langue / région.
+     Une « locale » = langue + région (ex : fr-CA, fr-FR, en-CA, en-US, etc.)
+     L'appareil a une liste ordonnée de locales préférées
+     La région change : le format des dates, des nombres, la devise, le système de mesure
+
+ Ces notations sont souvent utilisées dans les références et la documentation. Il est important de savoir de quoi il
+    s'agit.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ LE DOSSIER DE RESSOURCES
+
+ Lorsqu'on ajoute la prise en charge d'une nouvelle langue, on ajoute un nouveau dossier « values » avec un suffixe
+    de la langue.
+
+     On ajoute ensuite au besoin la région précédée de la lettre « r ».
+
+ Android choisit le bon selon la configuration de l'appareil. Le dossier sans suffixe est la langue par défaut s'il n'y a
+    pas de correspondance avec les langues identifiées.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ CRÉER UNE TRADUCTION
+
+ Pour créer une traduction, il suffit d'effectuer les opérations suivantes :
+
+     Ouvrir strings.xml  Open editor (éditeur de traductions d'Android Studio)
+     Bouton :Add Locale, puis saisir les traductions colonne par colonne.
+     Les chaînes sans traduction apparaissent en rouge.
+     On conserve les mêmes clés dans chaque fichier.
+
+ Avec l'IA, on s'entend qu'il devient assez rapide de créer une traduction pour notre application.
+
+     On peut générer le fichier de traduction, mais n'oubliez pas d'ajuster celui-ci pour que ce soit logique dans le contexte de
+         votre app.
+
+           Si je conçois une application en anglais au départ avec une version d'essai « Free trial! », ça peut paraître assez inattendu pour un
+               utilisateur de voir une traduction « Procès gratuit! ».
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ CRÉER UNE TRADUCTION
+
+ Il en va de soi qu'aucun texte « hard codé » ne doit être présent dans le code de l'application pour que la
+    traduction fonctionne.
+
+ Il est possible d'utiliser les ressources pour une traduction dans le ViewModel en injectant la classe Application que
+    nous avons définie.
+
+     Cette pratique sera acceptée, mais la façon la plus propre est de gérer l'ensemble des textes affichés à l'écran directement
+         dans les Composables.
+
+ En Compose, la langue est une partie de la configuration, et un changement entraîne une recomposition qui relit
+    toutes les ressources.
+
+     Quand la langue change, l'activity est recréée et Compose recompose : les stringResource sont relus.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ LES PLURIELS
+
+ Android permet de gérer les pluriels par les ressources plutôt que par le code.
+
+     Valeurs possibles pour quantity : zero, one, two, few, many, other.
+
+ On pourra alors utiliser la méthode pluralStringResource pour afficher le texte.
+
+     Premier décompte envoyé :Android a besoin de ce nombre pour déterminer quelle forme de pluriel (zero, one, other) il
+         doit choisir dans votre fichier XML.
+
+     Deuxième décompte envoyé : Ce deuxième argument sert à remplir le texte (%d) pour l'affichage visuel.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ LES PLURIELS
+
+ En dehors des méthodes Compose, on utilisera une fois de plus la classe Application pour accéder à la méthode
+    getQuantityString().
+
+     Tel que mentionné précédemment : Solution acceptée mais non recommandée.
+
+ Un des éléments intéressant de cette façon de faire est qu'en français, zero prend le singulier alors qu'en anglais,
+    c'est plutôt le pluriel qui doit être utilisé.
+
+     Ce cas de figure est automatiquement géré.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ DATES ET HEURES
+
+ Une erreur de conception par rapport à la gestion des dates peut devenir très coûteuse!
+
+     Imaginez avoir sauvegardé vos dates dans un fuseau horaire local, mais que vous souhaitiez maintenant afficher celle-ci dans
+         le fuseau horaire de l'utilisateur.
+
+ Il vaut toujours mieux prévoir le coup avant la première mise en production.
+
+     Une date devrait toujours être sauvegardée dans un fuseau horaire universel (UTC).
+     Un ajustement pourra ensuite être effectué à l'affichage selon le fuseau horaire de l'utilisateur.
+
+ Avec Room, une date est sauvegardée (via un convertisseur) dans un format long.
+
+     Ce chiffre représente le nombre de millisecondes écoulées depuis le 1er janvier 1970.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ DATES ET HEURES
+
+ Instant.ofEpochMilli(datePrevue) : Crée un objet Instant à partir de votre Long (en millisecondes).
+
+     Un Instant représente un point précis sur la ligne du temps, totalement indépendant des fuseaux horaires (UTC).
+
+ .atZone(ZoneId.systemDefault()) : Cette méthode prend cet instant universel et l'associe au fuseau horaire
+    actuel de l'appareil
+
+ .format(formateur) : Formate visuellement cette date locale selon les styles choisis
+
+     Il y a deux FormatStyle : Le premier est spécifique à l'affichage de la date et le second est pour l'affichage des heures.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ DATES ET HEURES
+
+ Pour savoir si un appareil utilise le format 12h ou 24h, on peut utiliser le code suivant :
+
+ La locale de l'appareil peut être obtenu de la façon suivante :
+
+     Dans un Composable :
+
+     Dans un ViewModel :
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ NOMBRE ET POURCENTAGES
+
+ Pour les nombres, pourcentages et montant, on peut se simplifier la vie en utilisant NumberFormat.
+
+     Nous n'avons qu'à lui transmettre la locale.
+     Attention : Une devise monétaire spécifiée ne s'applique qu'au formatage.Aucune conversion n'est effectuée.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ UNITÉS : DISTANCE ET DURÉE
+
+ Distance : NumberFormat peut être encore utilisé pour afficher correctement la décimale.
+
+     La conversion en miles pour les États-Unis devra s'effectuer par le code.
+
+ Durée : Permet d'obtenir un affichage MM:SS ou H:MM:SS.
+
+     N'oubliez pas de diviser par 1000 si votre donnée est en millisecondes.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ LANGUE DE L'APPLICATION
+
+ Depuis Android 13, un utilisateur peut régler la langue d'une seule application, sans toucher à celle du téléphone.
+
+     Pour que votre application apparaisse dans cette liste, il suffit d'une ligne de configuration et d'un fichier
+         res/resources.properties qui indique la langue par défaut (ex : unqualifiedResLocale=fr-CA).
+
+ Pour un sélecteur de langue dans l'application même, on passe par AppCompatDelegate, qui fonctionne aussi sur les
+    versions plus anciennes.
+
+     AppCompatDelegate.setApplicationLocales
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ AUTRES SITUATIONS
+
+ Pour gérer l'internationalisation avec les données stockées dans une base de données, il y a plusieurs stratégies
+    qui peuvent être apportées :
+
+     S'il s'agit seulement d'une app bilingue, l'ajout de colonnes pour la deuxième langue peut être suffisant.
+     S'il y a plus de deux langues, il faudra généralement ajouter des tables supplémentaires pour les traductions.
+     Prévoir une marge de manoeuvre pour les types de champs texte.
+
+           Ex : Un texte en français est généralement plus long qu'un texte en anglais.
+
+ Pour les données provenant d'une API, il ne faut pas oublier de changer le paramètre de la langue s'il en existe un.
+
+ Pour les notifications déclenchées par un worker, on construit le texte au moment de l'affichage,
+    avec applicationContext.getString(...).
+INTERNATIONALISATION ET ACCESSIBILITÉ
+INTERNATIONALISATION ­ LANGUES COMPLEXES
+
+ Certaines langues se lisent de la droite vers la gauche (Ex :Arabe, Hébreu, etc.).
+
+     android:supportsRtl="true"
+     En Compose, on laisse les composants s'adapter, on évite autant que possible les largeurs fixes, et on
+
+         emploie start et end plutôt que gauche et droite.
+     Pour tester sans connaître l'arabe, les pseudo-locales simulent ces cas.
+CONTENU DU   Internationalisation
+COURS        Accessibilité
+INTERNATIONALISATION ET ACCESSIBILITÉ
+ACCESSIBILITÉ ­ POURQUOI ?
+
+ On pense souvent à l'accessibilité comme à quelque chose qui concerne peu de gens.
+
+ En réalité, chacun de nous se retrouve un jour en situation de handicap : un reflet sur l'écran, un bébé dans un
+    bras, un environnement bruyant.
+
+     Vision, ouïe, motricité, cognition : des situations permanentes.
+     Mais aussi temporaires ou situationnelles : soleil, une seule main, bruit, bras dans le plâtre.
+
+ Une application accessible est meilleure pour tous.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+ACCESSIBILITÉ ­ TALKBACK ET LA SÉMANTIQUE
+
+ TalkBack : le lecteur d'écran d'Android, qui lit l'interface à voix haute
+
+     Compose construit un arbre de sémantique parallèle à l'arbre d'affichage.
+
+ Une icône sans description sera lue « bouton », sans plus : impossible de savoir à quoi il sert.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+ACCESSIBILITÉ ­ TALKBACK ET LA SÉMANTIQUE
+
+ Pour éviter que TalkBack lise
+    chaque élément séparément, on
+    peut utiliser semantics
+    combiné à un stateDescription
+    pour indiquer un état global.
+
+ À partir de ce moment, ce qui
+    est contenu dans le Row est
+    reconnu comme une seule unité.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+ACCESSIBILITÉ ­ CIBLES TACTILES, CONTRASTE, COULEUR
+
+ Cible tactile : au moins 48 dp × 48 dp.
+
+     Les composants Material respectent déjà cette règle, mais si vous créez votre propre composant cliquable, vous devez en
+         tenir compte.
+
+ Pour le contraste, gris pâle sur fond blanc est un classique : c'est bien sur votre écran, mais illisible pour beaucoup
+    de gens, particulièrement en plein soleil.
+
+ Autre cas classique : un élément en retard dans un tableau de bord n'est souvent signalé que par du rouge.
+
+     Une personne daltonienne ne verra rien.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+ACCESSIBILITÉ ­ TAILLE DE LA POLICE
+
+ Un texte en sp suit la taille choisie par l'utilisateur, contrairement à un texte en dp.
+
+ L'utilisateur peut agrandir la police jusqu'à 200 %
+
+     Si votre texte est en sp, il suit.
+     Si vos conteneurs ont une hauteur fixe, le texte sera coupé.
+INTERNATIONALISATION ET ACCESSIBILITÉ
+ACCESSIBILITÉ ­ TESTER L'ACCESSIBILITÉ
+
+ Le meilleur test est de l'essayer.
+
+     Activez TalkBack, fermez les yeux, et essayez de créer une séance dans votre app.
+
+ L'application Accessibility Scanner de Google inspecte l'écran affiché et signale les problèmes évidents.
+
