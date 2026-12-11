@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CarnetRando</string>
+    <string name="titre_liste">Mes randonnées</string>
+    <string name="titre_ajout">Nouvelle randonnée</string>
+    <string name="titre_details">Détails</string>
+    <string name="ajouter">Ajouter une randonnée</string>
+    <string name="retour">Retour</string>
+    <string name="menu">Menu</string>
+    <string name="trier_nom">Trier par nom</string>
+    <string name="trier_distance">Trier par distance</string>
+    <string name="rappel">Me le rappeler dans 10 s</string>
+    <string name="liste_vide">Aucune randonnée pour le moment</string>
+    <string name="champ_nom">Nom</string>
+    <string name="champ_distance">Distance (km)</string>
+    <string name="position">Utiliser ma position</string>
+    <string name="enregistrer">Enregistrer</string>
+    <string name="partager">Partager</string>
+    <string name="supprimer">Supprimer</string>
+    <string name="annuler">Annuler</string>
+    <string name="confirmer_suppression">Supprimer cette randonnée ?</string>
+    <string name="distance_km">%1$s km</string>
+    <string name="erreur">Erreur : %1$s</string>
+    <string name="notif_titre">C\'est l\'heure de randonner</string>
+    <string name="notif_texte">Ouvre ton carnet et choisis un sentier.</string>
+</resources>

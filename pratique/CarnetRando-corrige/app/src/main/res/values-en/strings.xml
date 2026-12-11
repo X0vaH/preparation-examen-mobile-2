@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TODO 9.1 (fiche 13) : traduire en anglais toutes les chaînes de values/strings.xml -->
+    <!-- Indice : mêmes attributs name, texte traduit. Garde les %1$s. -->
+    <string name="app_name">CarnetRando</string>
+    <string name="titre_liste">My hikes</string>
+    <string name="titre_ajout">New hike</string>
+    <string name="titre_details">Details</string>
+    <string name="ajouter">Add a hike</string>
+    <string name="retour">Back</string>
+    <string name="menu">Menu</string>
+    <string name="trier_nom">Sort by name</string>
+    <string name="trier_distance">Sort by distance</string>
+    <string name="rappel">Remind me in 10 s</string>
+    <string name="liste_vide">No hikes yet</string>
+    <string name="champ_nom">Name</string>
+    <string name="champ_distance">Distance (km)</string>
+    <string name="position">Use my location</string>
+    <string name="enregistrer">Save</string>
+    <string name="partager">Share</string>
+    <string name="supprimer">Delete</string>
+    <string name="annuler">Cancel</string>
+    <string name="confirmer_suppression">Delete this hike?</string>
+    <string name="distance_km">%1$s km</string>
+    <string name="erreur">Error: %1$s</string>
+    <string name="notif_titre">Time for a hike</string>
+    <string name="notif_texte">Open your journal and pick a trail.</string>
+</resources>
